@@ -42,7 +42,7 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories", "NetFilmx_noweEntities");
+                    b.ToTable("Categories", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
@@ -95,15 +95,15 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasIndex("VideoId");
 
-                    b.ToTable("Comments", "NetFilmx_noweEntities");
+                    b.ToTable("Comments", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
                             Content = "This is a comment for the first video.",
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7704),
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7707),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2725),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2727),
                             UserId = 1,
                             VideoId = 1
                         },
@@ -111,8 +111,8 @@ namespace NetFilmx_Storage.Migrations
                         {
                             Id = 2,
                             Content = "This is a comment for the second video.",
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7710),
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7723),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2730),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2732),
                             UserId = 2,
                             VideoId = 2
                         });
@@ -141,20 +141,20 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasIndex("VideoId");
 
-                    b.ToTable("Likes", "NetFilmx_noweEntities");
+                    b.ToTable("Likes", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7730),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2735),
                             UserId = 1,
                             VideoId = 1
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7734),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2738),
                             UserId = 2,
                             VideoId = 2
                         });
@@ -189,44 +189,107 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Series", "NetFilmx_noweEntities");
+                    b.ToTable("Series", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2501),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7566),
                             Description = "Kup zestaw oryginalnych 9 filmów dostępnych na platformie",
                             Name = "Pakiet wszystkich startowych filmów",
                             Price = 149.99m,
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2547)
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7613)
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2551),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7618),
                             Description = "Zestaw zawierający 6 filmów poświęconych zwierzętom",
                             Name = "Pakiet świata zwierząt",
                             Price = 49.99m,
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2552)
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7621)
                         },
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2554),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7624),
                             Description = "Zestaw zawierający 3 filmy edukacyjne",
                             Name = "Pakiet rozwoju",
                             Price = 59.99m,
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2568)
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7626)
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2571),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7637),
                             Description = "Zestaw zawierający 3 filmy promocyjne, po jednym z każdej kategorii",
                             Name = "Pakiet promocyjny",
                             Price = 19.99m,
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2573)
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7642)
+                        });
+                });
+
+            modelBuilder.Entity("NetFilmx_Storage.Entities.SeriesPurchase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("PurchaseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SeriesId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeriesId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SeriesPurchases", "NetFilmx_dodaneZakupy");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            PurchaseDate = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2748),
+                            SeriesId = 1,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            PurchaseDate = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2751),
+                            SeriesId = 2,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            PurchaseDate = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2753),
+                            SeriesId = 3,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            PurchaseDate = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2772),
+                            SeriesId = 4,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            PurchaseDate = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2774),
+                            SeriesId = 2,
+                            UserId = 2
                         });
                 });
 
@@ -245,7 +308,7 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tags", "NetFilmx_noweEntities");
+                    b.ToTable("Tags", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
@@ -321,26 +384,35 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users", "NetFilmx_noweEntities");
+                    b.ToTable("Users", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 242, DateTimeKind.Local).AddTicks(7312),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 124, DateTimeKind.Local).AddTicks(3626),
                             Email = "user1@example.com",
-                            PasswordHash = "$2a$11$PPjK1Tnp1mGAzhRqkVbfHOaRG8KS16GLYEZeBa7ny7ZA6otz/pgoC",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 242, DateTimeKind.Local).AddTicks(7353),
+                            PasswordHash = "$2a$11$lQMBtGw9doeLxu49DX/zMe1kqEUyG.k48gVnvmNaObJIoq4dbBnX6",
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 124, DateTimeKind.Local).AddTicks(3714),
                             Username = "User1"
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7636),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 255, DateTimeKind.Local).AddTicks(8120),
                             Email = "user2@example.com",
-                            PasswordHash = "$2a$11$DCZKLmZVTMToZf9V5UjK7OuVbxKao5Q0X8PaqIXwfk0tfqY2cOn1C",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 365, DateTimeKind.Local).AddTicks(7693),
+                            PasswordHash = "$2a$11$3rTtw21f5U04P46HbU1tNuDKirE9a1Mh6uhqXZtZfTYoF9Bo6TGVK",
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 255, DateTimeKind.Local).AddTicks(8178),
                             Username = "User2"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2659),
+                            Email = "user3@example.com",
+                            PasswordHash = "$2a$11$JUyuyLvp6BNqXx2DDM7.5epTQhwcFOW8FvC5ZQYSGqHqVCQJtC5m6",
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2707),
+                            Username = "User3"
                         });
                 });
 
@@ -383,7 +455,7 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Videos", "NetFilmx_noweEntities");
+                    b.ToTable("Videos", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
@@ -394,7 +466,7 @@ namespace NetFilmx_Storage.Migrations
                             Price = 9.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/5kozt0uDa4c/hqdefault.jpg",
                             Title = "Amazing Scene of Wild Animals In 4K",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2594),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7692),
                             VideoUrl = "https://www.youtube.com/watch?v=5kozt0uDa4c",
                             Views = 0
                         },
@@ -406,7 +478,7 @@ namespace NetFilmx_Storage.Migrations
                             Price = 4.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/Zv11L-ZfrSg/hqdefault.jpg",
                             Title = "Ultimate Wild Animals Collection in 8K ULTRA HD",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2601),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7728),
                             VideoUrl = "https://www.youtube.com/watch?v=Zv11L-ZfrSg",
                             Views = 0
                         },
@@ -418,81 +490,123 @@ namespace NetFilmx_Storage.Migrations
                             Price = 6.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/oRDRfikj2z8/hqdefault.jpg",
                             Title = "Baby Animals 4K - Amazing World Of Young Animals",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2609),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7736),
                             VideoUrl = "https://www.youtube.com/watch?v=oRDRfikj2z8",
                             Views = 0
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2616),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7743),
                             Description = "Cute, cuddly, and utterly chaotic! ...",
                             Price = 14.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/y0sF5xhGreA/hqdefault.jpg",
                             Title = "20 Minutes of Adorable Kittens",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2642),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7745),
                             VideoUrl = "https://www.youtube.com/watch?v=y0sF5xhGreA",
                             Views = 0
                         },
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2649),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7753),
                             Description = "Watching funny baby cats is the hardest try not to laugh challenge.",
                             Price = 19.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/cytJLvf-eVs/hqdefault.jpg",
                             Title = "Baby Cats - Cute and Funny Cat Videos Compilation",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2650),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7755),
                             VideoUrl = "https://www.youtube.com/watch?v=cytJLvf-eVs",
                             Views = 0
                         },
                         new
                         {
                             Id = 6,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2655),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7769),
                             Description = "Hoomans! Rufus here! ...",
                             Price = 12.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/tpiyEe_CqB4/hqdefault.jpg",
                             Title = "Cute and Funny Cat Videos to Keep You Smiling!",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2657),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7771),
                             VideoUrl = "https://www.youtube.com/watch?v=tpiyEe_CqB4",
                             Views = 0
                         },
                         new
                         {
                             Id = 7,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2662),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7779),
                             Description = "Asp.net core MVC 6.0 tutorial for beginners.",
                             Price = 14.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/fFY9nxfILJQ/hqdefault.jpg",
                             Title = "Entity Framework Core Migration",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2664),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7781),
                             VideoUrl = "https://www.youtube.com/watch?v=fFY9nxfILJQ",
                             Views = 0
                         },
                         new
                         {
                             Id = 8,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2669),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7788),
                             Description = "This video explores a significant security flaw discussed by LockPickingLawyer.",
                             Price = 19.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/U5-qy2tbDG8/hqdefault.jpg",
                             Title = "The Most Significant Security Flaw in North America",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2671),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7790),
                             VideoUrl = "https://www.youtube.com/watch?v=U5-qy2tbDG8",
                             Views = 0
                         },
                         new
                         {
                             Id = 9,
-                            CreatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2676),
+                            CreatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7797),
                             Description = "Unity is an amazingly powerful game engine - but it can be hard to learn ...",
                             Price = 12.99m,
                             ThumbnailUrl = "https://i.ytimg.com/vi/XtQMytORBmM/hqdefault.jpg",
                             Title = "The Unity Tutorial For Complete Beginners",
-                            UpdatedAt = new DateTime(2024, 7, 30, 2, 6, 27, 127, DateTimeKind.Local).AddTicks(2678),
+                            UpdatedAt = new DateTime(2024, 7, 30, 5, 10, 23, 998, DateTimeKind.Local).AddTicks(7799),
                             VideoUrl = "https://www.youtube.com/watch?v=XtQMytORBmM",
                             Views = 0
+                        });
+                });
+
+            modelBuilder.Entity("NetFilmx_Storage.Entities.VideoPurchase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("PurchaseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VideoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VideoId");
+
+                    b.ToTable("VideoPurchases", "NetFilmx_dodaneZakupy");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            PurchaseDate = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2743),
+                            UserId = 2,
+                            VideoId = 4
+                        },
+                        new
+                        {
+                            Id = 2,
+                            PurchaseDate = new DateTime(2024, 7, 30, 5, 10, 24, 389, DateTimeKind.Local).AddTicks(2745),
+                            UserId = 3,
+                            VideoId = 5
                         });
                 });
 
@@ -508,7 +622,7 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasIndex("VideoId");
 
-                    b.ToTable("VideoCategory", "NetFilmx_noweEntities");
+                    b.ToTable("VideoCategory", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
@@ -605,7 +719,7 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasIndex("VideoId");
 
-                    b.ToTable("VideoSeries", "NetFilmx_noweEntities");
+                    b.ToTable("VideoSeries", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
@@ -712,7 +826,7 @@ namespace NetFilmx_Storage.Migrations
 
                     b.HasIndex("VideoId");
 
-                    b.ToTable("VideoTag", "NetFilmx_noweEntities");
+                    b.ToTable("VideoTag", "NetFilmx_dodaneZakupy");
 
                     b.HasData(
                         new
@@ -855,6 +969,44 @@ namespace NetFilmx_Storage.Migrations
                     b.Navigation("Video");
                 });
 
+            modelBuilder.Entity("NetFilmx_Storage.Entities.SeriesPurchase", b =>
+                {
+                    b.HasOne("NetFilmx_Storage.Entities.Series", "Series")
+                        .WithMany("SeriesPurchases")
+                        .HasForeignKey("SeriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NetFilmx_Storage.Entities.User", "User")
+                        .WithMany("SeriesPurchases")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Series");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("NetFilmx_Storage.Entities.VideoPurchase", b =>
+                {
+                    b.HasOne("NetFilmx_Storage.Entities.User", "User")
+                        .WithMany("VideoPurchases")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NetFilmx_Storage.Entities.Video", "Video")
+                        .WithMany("VideoPurchases")
+                        .HasForeignKey("VideoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Video");
+                });
+
             modelBuilder.Entity("VideoCategory", b =>
                 {
                     b.HasOne("NetFilmx_Storage.Entities.Category", null)
@@ -900,11 +1052,20 @@ namespace NetFilmx_Storage.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("NetFilmx_Storage.Entities.Series", b =>
+                {
+                    b.Navigation("SeriesPurchases");
+                });
+
             modelBuilder.Entity("NetFilmx_Storage.Entities.User", b =>
                 {
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
+
+                    b.Navigation("SeriesPurchases");
+
+                    b.Navigation("VideoPurchases");
                 });
 
             modelBuilder.Entity("NetFilmx_Storage.Entities.Video", b =>
@@ -912,6 +1073,8 @@ namespace NetFilmx_Storage.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
+
+                    b.Navigation("VideoPurchases");
                 });
 #pragma warning restore 612, 618
         }
