@@ -38,7 +38,6 @@ namespace NetFilmx_Service.Command.User
                
                 user.Email = command.Email;
                 user.Username = command.Username;
-                user.SetPassword(command.Password);
                 user.UpdatedAt = DateTime.Now;
 
                 await _repository.UpdateUserAsync(user);

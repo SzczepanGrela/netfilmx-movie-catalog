@@ -11,12 +11,12 @@ namespace NetFilmx_Service.Command.User
     {
 
 
-        public EditUserCommand(int id, string username, string email, string password)
+        public EditUserCommand(int id, string username, string email)
         {
             Id = id;
             Username = username;
             Email = email;
-            Password = password;
+
         }
 
         public int Id { get; }
@@ -24,7 +24,7 @@ namespace NetFilmx_Service.Command.User
 
         public string Email { get; }
 
-        public string Password { get; }
+
 
     }
 }
