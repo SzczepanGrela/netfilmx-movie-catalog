@@ -118,3 +118,41 @@ private staging directory, persistent dispatch intent, queue and cancellation
 behavior. Production mount/restart/resource acceptance and an explicit
 orphan-retention policy remain release gates. These changes are not an asset
 registry or proof of browser playback.
+
+## Editorial film metadata
+
+The embedded `retained-film-metadata.json` holds verified credits, whole-minute
+running times and English and Polish category names. Running times use the
+original-file probes from the retained HLS qualification. For an existing
+PostgreSQL catalogue, run `catalogue metadata plan` with the intended database
+connection and media origin before using `catalogue metadata apply` from the
+same build. The plan is read-only. Both commands match films by the exact
+playback address in the media manifest and reject missing or duplicate matches.
+The write fills missing fields and links in one transaction. Restart the web
+app after applying to rebuild its in-memory search index. The empty-database
+import uses the same editorial data.
+
+## Candidates for a future release
+
+- **Spring (2019)**. Original soundtrack, CC BY 4.0, no dialogue. First choice
+  for the next short. [Blender Studio licence](https://studio.blender.org/projects/spring/pages/about/)
+  · [Full WebM](https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm)
+- **Coffee Run (2020)**. CC BY 4.0.
+  [Blender Studio licence](https://studio.blender.org/projects/coffee-run/pages/licensing/)
+  · [Full WebM](https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm)
+- **Big Buck Bunny (2008)**. Original movie release, CC BY 3.0.
+  [Licence and attribution](https://peach.blender.org/about/) · [Original release](https://peach.blender.org/download/)
+- **Sol Levante (2020)**. Netflix Open Content assets, CC BY 4.0. Check the
+  exact picture and soundtrack sources and the HDR-to-SDR conversion before
+  choosing this edition. [Netflix Open Content](https://opencontent.netflix.com/)
+- **Morevna episodes 3 and 4**. CC BY-SA 4.0. Check music, sound effects and
+  the specific language version. If publishing adapted material, meet the
+  ShareAlike requirements. [Episode 3](https://morevnaproject.org/anime/episode-3/)
+  · [Episode 4](https://morevnaproject.org/anime/episode-4/)
+
+Before publishing, record the exact upstream copy and its checksum, the rights
+for video, audio, subtitles and artwork, and all required attribution and
+change notices. Preserve the film credits and provide the source and licence
+links on the watch page. Check the R2 and Workers usage budget after measuring
+the encoded package. [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en)
+· [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)

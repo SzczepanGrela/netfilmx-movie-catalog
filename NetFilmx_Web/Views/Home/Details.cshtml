@@ -3,7 +3,12 @@
 @{
     ViewData["Title"] = Model.Video.Title;
     var filmCredit = NetFilmx_Web.Services.RetainedMediaCredits.Find(Model.Video, Configuration["CloudflareR2:PublicUrl"]);
-    var duration = Model.Video.DurationMinutes.HasValue ? $"{Model.Video.DurationMinutes.Value / 60}h {Model.Video.DurationMinutes.Value % 60}min" : "";
+    var duration = Model.Video.DurationMinutes switch
+    {
+        >= 60 and var minutes => $"{minutes / 60}h {minutes % 60} min",
+        > 0 and var minutes => $"{minutes} min",
+        _ => ""
+    };
 }
 
 <div style="padding-top: 80px; min-height: 100vh; position: relative;">
