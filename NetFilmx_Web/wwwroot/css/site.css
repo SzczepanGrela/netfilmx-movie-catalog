@@ -910,6 +910,8 @@ select option {
 
 @media (min-width: 1200px) {
     .nfx-film-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .nfx-cinema-hero > .nfx-film-art { max-width: 35rem; justify-self: end; }
+    .nfx-cinema-hero + .nfx-cinema-section { margin-block-start: 1.75rem; }
 }
 
 @media (max-width: 680px) {

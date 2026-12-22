@@ -91,7 +91,7 @@ try {
         const firstRowTitles = page.locator('.nfx-film-card-title');
         for (const title of (await firstRowTitles.all()).slice(0, 5)) {
             const box = await title.boundingBox();
-            assert.ok(box && box.y + box.height <= 900, 'Desktop catalogue shows the first row and titles');
+            assert.ok(box && box.y + box.height <= 900, `Desktop first-row title extends to ${box ? box.y + box.height : 'an unknown position'} px`);
         }
         assert.equal(await page.locator('.nfx-cinema-collections a').innerText(), 'Caminandes');
         assert.equal(await page.locator('.nfx-cinema-collections img').count(), 0);
