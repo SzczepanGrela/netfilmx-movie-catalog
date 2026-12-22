@@ -1,4 +1,5 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+for (const image of document.querySelectorAll('img[data-film-art]')) {
+    const hideUnavailableImage = () => { image.hidden = true; };
+    image.addEventListener('error', hideUnavailableImage, { once: true });
+    if (image.complete && !image.naturalWidth) hideUnavailableImage();
+}

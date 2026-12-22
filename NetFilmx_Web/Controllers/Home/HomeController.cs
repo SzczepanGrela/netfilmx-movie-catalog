@@ -12,6 +12,7 @@ using NetFilmx_Service.Query.Tag;
 using NetFilmx_Service.Query.Video;
 using NetFilmx_Storage.Repositories;
 using NetFilmx_Web.ViewModels;
+using NetFilmx_Web.Services;
 
 namespace NetFilmx_Web.Controllers
 {
@@ -21,11 +22,14 @@ namespace NetFilmx_Web.Controllers
         private readonly IUserRepository _userRepository;
         private readonly NetFilmx_Service.Search.ISearchEngine _searchEngine;
 
-        public HomeController(IMediator mediator, IUserRepository userRepository, NetFilmx_Service.Search.ISearchEngine searchEngine)
+        private readonly IConfiguration _configuration;
+
+        public HomeController(IMediator mediator, IUserRepository userRepository, NetFilmx_Service.Search.ISearchEngine searchEngine, IConfiguration configuration)
         {
             _mediator = mediator;
             _userRepository = userRepository;
             _searchEngine = searchEngine;
+            _configuration = configuration;
         }
 
         [HttpGet]
@@ -55,23 +59,25 @@ namespace NetFilmx_Web.Controllers
         {
             var viewModel = new HomePageViewModel();
 
-            // Get all videos with premium metadata
             var videosResult = await _mediator.Send(new GetAllVideosQuery<VideoCardDto>());
-            if (videosResult.IsSuccess && videosResult.Data != null)
+            viewModel.FilmCatalogueUnavailable = videosResult.IsFailure;
+            if (videosResult.IsSuccess && videosResult.Data is { } videos)
             {
-                viewModel.AllVideos = videosResult.Data;
-                // Pick first video with a backdrop as featured
-                viewModel.FeaturedVideo = videosResult.Data
-                    .FirstOrDefault(v => !string.IsNullOrEmpty(v.BackdropUrl))
-                    ?? videosResult.Data.FirstOrDefault();
+                viewModel.AllVideos = videos.OrderBy(video => video.Id).ToList();
+                var playable = viewModel.AllVideos.Where(FilmPresentation.CanWatch).ToList();
+                var publicOrigin = _configuration["CloudflareR2:PublicUrl"];
+
+                viewModel.FeaturedVideo = playable.FirstOrDefault(video =>
+                        RetainedMediaCredits.Find(video, publicOrigin)?.Slug == "tears-of-steel")
+                    ?? playable.FirstOrDefault(video => !string.IsNullOrWhiteSpace(video.BackdropUrl))
+                    ?? playable.FirstOrDefault();
+                if (viewModel.FeaturedVideo is { } featured)
+                    viewModel.FeaturedCredit = RetainedMediaCredits.Find(featured, publicOrigin);
             }
 
-            // Get all series with premium metadata
             var seriesResult = await _mediator.Send(new GetAllSeriesQuery<SeriesCardDto>());
-            if (seriesResult.IsSuccess && seriesResult.Data != null)
-            {
-                viewModel.AllSeries = seriesResult.Data;
-            }
+            if (seriesResult.IsSuccess && seriesResult.Data is { } series)
+                viewModel.AllSeries = series;
 
             return View(viewModel);
         }

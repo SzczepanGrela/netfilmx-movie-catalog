@@ -1,126 +1,102 @@
 @model NetFilmx_Web.ViewModels.MovieDetailsViewModel
+@using NetFilmx_Web.Services
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     ViewData["Title"] = Model.Video.Title;
-    var filmCredit = NetFilmx_Web.Services.RetainedMediaCredits.Find(Model.Video, Configuration["CloudflareR2:PublicUrl"]);
-    var duration = Model.Video.DurationMinutes.HasValue ? $"{Model.Video.DurationMinutes.Value / 60}h {Model.Video.DurationMinutes.Value % 60}min" : "";
+    var video = Model.Video;
+    var filmCredit = RetainedMediaCredits.Find(video, Configuration["CloudflareR2:PublicUrl"]);
+    var canWatch = FilmPresentation.CanWatch(video);
 }
 
-<div style="padding-top: 80px; min-height: 100vh; position: relative;">
-    
-    <!-- Ambient Backdrop -->
-    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 60vh; background-image: url('@(Model.Video.BackdropUrl ?? Model.Video.ThumbnailUrl ?? "https://netfilmx-assets.grela.dev/backdrops/tears-of-steel_backdrop.jpg")'); background-size: cover; background-position: center; filter: blur(40px) brightness(0.25); z-index: 0; pointer-events: none;"></div>
-
-    <div style="position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; padding: 2rem 4%;">
-        
-        <!-- Hero Details Section -->
-        <div style="display: flex; flex-wrap: wrap; gap: 3rem; margin-bottom: 3rem; align-items: flex-start;">
-            
-            <!-- Poster -->
-            <div style="flex: 0 0 300px; width: 300px; max-width: 100%;">
-                <div style="border-radius: var(--border-radius); overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.6); border: 1px solid rgba(123, 44, 191, 0.3);">
-                    <img src="@(Model.Video.ThumbnailUrl ?? "https://netfilmx-assets.grela.dev/posters/sintel_poster.jpg")" alt="@Model.Video.Title" style="width: 100%; aspect-ratio: 2/3; object-fit: contain; display: block;" />
-                </div>
-            </div>
-
-            <!-- Info & Actions -->
-            <div style="flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere;">
-                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; align-items: center;">
-                    @if (!string.IsNullOrEmpty(Model.Video.QualityBadge))
-                    {
-                        <span class="nfx-badge">@Model.Video.QualityBadge</span>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Video.AgeRating))
-                    {
-                        <span class="nfx-badge" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: #fff;">@Model.Video.AgeRating</span>
-                    }
-                    @if (Model.Video.ReleaseYear.HasValue)
-                    {
-                        <span style="color: var(--color-text-secondary); font-weight: 500;">@Model.Video.ReleaseYear.Value</span>
-                    }
-                    @if (!string.IsNullOrEmpty(duration))
-                    {
-                        <span style="color: var(--color-text-secondary); font-weight: 500;">• @duration</span>
-                    }
-                </div>
-
-                <h1 style="font-size: 3rem; font-weight: 700; margin-bottom: 1.5rem; line-height: 1.2;">@Model.Video.Title</h1>
-
-                <p style="color: #e0e0e0; font-size: 1.15rem; line-height: 1.7; margin-bottom: 2rem;">
-                    @Model.Video.Description
-                </p>
-
-                <!-- Metadata Grid -->
-                <div style="background: rgba(10, 17, 40, 0.5); backdrop-filter: blur(16px); border: 1px solid rgba(123, 44, 191, 0.2); border-radius: var(--border-radius); padding: 1.5rem; margin-bottom: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 1.5rem;">
-                    @if (!string.IsNullOrEmpty(Model.Video.Director))
-                    {
-                        <div>
-                            <span style="color: var(--color-text-secondary); font-size: 0.85rem; display: block;" data-i18n="t_rezyser">Director:</span>
-                            <strong style="color: white; font-size: 1rem;">@Model.Video.Director</strong>
-                        </div>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Video.Cast))
-                    {
-                        <div>
-                            <span style="color: var(--color-text-secondary); font-size: 0.85rem; display: block;" data-i18n="t_obsada">Cast:</span>
-                            <strong style="color: white; font-size: 1rem;">@Model.Video.Cast</strong>
-                        </div>
-                    }
-                    @if (Model.Categories != null && Model.Categories.Any())
-                    {
-                        <div>
-                            <span style="color: var(--color-text-secondary); font-size: 0.85rem; display: block;" data-i18n="t_kategorie">Categories:</span>
-                            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem;">
-                                @foreach (var cat in Model.Categories)
-                                {
-                                    <span style="background: rgba(123, 44, 191, 0.2); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.85rem; color: #d8b4fe;">@cat.Name</span>
-                                }
-                            </div>
-                        </div>
-                    }
-                </div>
-
-                <!-- Action Buttons -->
-                <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
-                    <a asp-controller="Home" asp-action="Watch" asp-route-id="@Model.Video.Id" class="nfx-btn nfx-btn-primary" data-i18n="t_odtworz">
-                        ▶ Play
-                    </a>
-                    <a asp-action="Movies" class="nfx-btn nfx-btn-secondary" data-i18n="t_wroc_do_katalogu">
-                        ← Back to Movies
-                    </a>
-                </div>
-
-            </div>
-        </div>
-
-        @if (filmCredit is not null) { <partial name="_MediaCreditSummary" model="filmCredit" /> }
-
-        <!-- Comments Section -->
-        <div style="background: rgba(10, 17, 40, 0.6); backdrop-filter: blur(16px); border: 1px solid rgba(123, 44, 191, 0.2); border-radius: var(--border-radius); padding: 2rem; margin-bottom: 4rem;">
-            <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.8rem;" data-i18n="t_komentarze">
-                Comments
-            </h2>
-
-            @if (Model.Comments != null && Model.Comments.Any())
+<div class="nfx-cinema">
+    <article class="nfx-film-detail" aria-labelledby="film-title">
+        <header class="nfx-cinema-intro">
+            <h1 id="film-title">@video.Title</h1>
+            <ul class="nfx-film-meta nfx-film-facts">
+                @if (video.ReleaseYear is { } year) { <li>@year</li> }
+                @if (video.DurationMinutes is > 0) { <li>@video.DurationMinutes min</li> }
+                @if (!string.IsNullOrWhiteSpace(video.QualityBadge)) { <li>@video.QualityBadge</li> }
+                @if (!string.IsNullOrWhiteSpace(video.AgeRating)) { <li>@video.AgeRating</li> }
+            </ul>
+            @if (!canWatch)
             {
-                <div style="display: flex; flex-direction: column; gap: 1rem;">
-                    @foreach (var comment in Model.Comments)
-                    {
-                        <div style="background: rgba(4, 8, 20, 0.5); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 1rem;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <strong style="color: var(--color-accent-hover);">User #@comment.UserId</strong>
-                                <span style="color: var(--color-text-secondary); font-size: 0.8rem;">@comment.UpdatedAt.ToString("g")</span>
-                            </div>
-                            <p style="margin: 0; color: #ddd; font-size: 0.95rem;">@comment.Content</p>
-                        </div>
-                    }
-                </div>
+                if (video.VideoUrl == "PROCESSING")
+                {
+                    <p role="status" data-i18n="t_przetwarzanie_wideo">Video is processing…</p>
+                }
+                else
+                {
+                    <p role="status" data-i18n="t_cinema_film_unavailable">This film is currently unavailable.</p>
+                }
             }
-            else
+            <div class="nfx-cinema-actions">
+                @if (canWatch)
+                {
+                    <a asp-action="Watch" asp-route-id="@video.Id" class="nfx-cinema-play">
+                        <span aria-hidden="true">▶</span>
+                        <span data-i18n="t_cinema_play">Play</span>
+                    </a>
+                }
+                <a asp-action="Movies" class="nfx-cinema-link" data-i18n="t_cinema_back">Back to films</a>
+            </div>
+        </header>
+
+        <div class="nfx-film-art nfx-detail-poster">
+            @if (!string.IsNullOrWhiteSpace(video.ThumbnailUrl))
             {
-                <p style="color: var(--color-text-secondary); margin: 0;" data-i18n="t_brak_komentarzy">No comments yet. Be the first to share your review!</p>
+                <img src="@video.ThumbnailUrl" alt="" decoding="async" data-film-art />
             }
         </div>
 
-    </div>
+        <div class="nfx-detail-copy">
+            @if (filmCredit?.Slug == "tears-of-steel")
+            {
+                <p class="nfx-film-synopsis" data-i18n="t_tears_synopsis">In Amsterdam, scientists and fighters try to stop an army of robots.</p>
+            }
+            else if (!string.IsNullOrWhiteSpace(video.Description))
+            {
+                <p class="nfx-film-synopsis">@video.Description</p>
+            }
+
+            @if (filmCredit is not null)
+            {
+                <partial name="_MediaCreditSummary" model="filmCredit" />
+            }
+            @if (!string.IsNullOrWhiteSpace(video.Director) || !string.IsNullOrWhiteSpace(video.Cast) || Model.Categories.Count > 0)
+            {
+                <dl class="nfx-film-info">
+                    @if (!string.IsNullOrWhiteSpace(video.Director))
+                    {
+                        <div><dt data-i18n="t_rezyser">Director:</dt><dd>@video.Director</dd></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(video.Cast))
+                    {
+                        <div><dt data-i18n="t_obsada">Cast:</dt><dd>@video.Cast</dd></div>
+                    }
+                    @if (Model.Categories.Count > 0)
+                    {
+                        <div><dt data-i18n="t_kategorie">Categories:</dt><dd>@string.Join(", ", Model.Categories.Select(category => category.Name))</dd></div>
+                    }
+                </dl>
+            }
+        </div>
+    </article>
+
+    @if (Model.Comments.Count > 0)
+    {
+        <section class="nfx-cinema-section nfx-film-comments" aria-labelledby="film-comments-title">
+            <h2 id="film-comments-title" data-i18n="t_komentarze">Comments</h2>
+            @foreach (var comment in Model.Comments)
+            {
+                <article>
+                    <header><strong>User #@comment.UserId</strong> <span>@comment.UpdatedAt.ToString("g")</span></header>
+                    <p>@comment.Content</p>
+                </article>
+            }
+        </section>
+    }
 </div>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+}

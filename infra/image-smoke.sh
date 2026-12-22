@@ -92,6 +92,7 @@ docker run --detach --name "$application" --network "$network" \
     --cpus 1 --memory 512m --memory-swap 512m --cap-drop ALL --init \
     --mount "type=volume,source=$keys,target=/var/lib/netfilmx/keyring" \
     --env "ConnectionStrings__DefaultConnection=$connection" \
+    --env CloudflareR2__PublicUrl=https://media.example.test \
     --env DataProtection__KeyRingPath=/var/lib/netfilmx/keyring \
     --env JwtSettings__SecretKey=PublicSyntheticImageTestKeyAtLeast32Bytes \
     --env JwtSettings__Issuer=image-test --env JwtSettings__Audience=image-test \
