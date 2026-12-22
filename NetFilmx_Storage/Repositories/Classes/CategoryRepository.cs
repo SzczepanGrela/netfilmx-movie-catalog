@@ -46,10 +46,10 @@ namespace NetFilmx_Storage.Repositories
         public async Task<List<Category>> GetCategoriesByVideoIdAsync(int videoId)
         {
 
-           var video = await _context.Videos.Include(v => v.Categories).FirstOrDefaultAsync(v => v.Id == videoId) 
-                ?? throw new ArgumentException("Video not found");
+            var video = await _context.Videos.Include(v => v.Categories).ThenInclude(category => category.Translations)
+                .FirstOrDefaultAsync(v => v.Id == videoId) ?? throw new ArgumentException("Video not found");
 
-           return video.Categories.ToList();
+            return video.Categories.ToList();
         }
 
 

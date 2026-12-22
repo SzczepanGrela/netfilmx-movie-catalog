@@ -35,7 +35,7 @@ public sealed class CatalogueMapper : ICatalogueMapper
             (Category v, var target) when target == typeof(CategoryEditDto) =>
                 new CategoryEditDto(v.Name, v.Description, v.Id),
             (Category v, var target) when target == typeof(CategoryListDto) =>
-                new CategoryListDto(v.Name, v.Id),
+                new CategoryListDto(v.Name, v.Id, v.GetLocalizedName("en"), v.GetLocalizedName("pl")),
             (Comment v, var target) when target == typeof(CommentAddDto) =>
                 new CommentAddDto(v.UserId, v.VideoId, v.Content),
             (Comment v, var target) when target == typeof(CommentDetailsDto) =>

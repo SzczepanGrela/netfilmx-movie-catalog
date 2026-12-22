@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using NetFilmx_Storage.Context;
+using NetFilmx_Storage.Repositories;
+using NetFilmx_Service.Dtos.Category;
+using NetFilmx_Service.Mappings;
 using NetFilmx_Storage.Entities;
 using Npgsql;
 using NetFilmx_Storage.PostgreSql.Catalogue;
@@ -393,6 +396,11 @@ public sealed class PostgreSqlMigrationTests : IAsyncLifetime
             category.GetLocalizedName("pl") == "Animacja");
         Assert.Equal(4, await db.Categories.CountAsync());
         Assert.Equal(8, await db.CategoryTranslations.CountAsync());
+        db.ChangeTracker.Clear();
+        var linked = await new CategoryRepository(db).GetCategoriesByVideoIdAsync(stored.Id);
+        var mapped = new CatalogueMapper().MapList<CategoryListDto>(linked);
+        Assert.Contains(mapped, category => category.GetLocalizedName("en") == "Animation" &&
+            category.GetLocalizedName("pl") == "Animacja");
 
         var repeated = await CatalogueMetadata.UpdateAsync(db, plan, origin, apply: true);
         Assert.Equal(0, repeated.NewCategories);
