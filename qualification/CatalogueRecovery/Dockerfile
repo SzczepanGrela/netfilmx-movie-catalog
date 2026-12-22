@@ -1,6 +1,6 @@
 ARG CANDIDATE_IMAGE
 FROM ${CANDIDATE_IMAGE} AS candidate
-FROM mcr.microsoft.com/dotnet/sdk:10.0.401-noble@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317 AS tools
+FROM mcr.microsoft.com/dotnet/sdk:10.0.402-noble@sha256:747cbade5bfd918a175ac32f8f1d931edec2c7d0d5397a3de72eaef1ac1f66d2 AS tools
 WORKDIR /tools
 COPY --from=candidate /app/*.dll /candidate/
 COPY qualification/CatalogueRecovery/ ./

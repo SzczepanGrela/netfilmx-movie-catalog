@@ -30,9 +30,15 @@ digest header, following the [November security release](https://github.com/dotn
 The SDK, package locks and player changes are unchanged. Qualify and scan the
 new exact image before deployment; the previous scan remains dated evidence.
 
-All five projects target .NET 10. `global.json` pins SDK 10.0.401 without
-roll-forward. ASP.NET/EF Core packages and the local `dotnet-ef` tool
-are aligned to 10.0.12; the PostgreSQL provider is 10.0.3. The unused web
+The December maintenance update pins ASP.NET **10.0.16-noble** and SDK
+**10.0.402**. The Service project pins `Microsoft.Bcl.Cryptography` 10.0.16
+because IdentityModel still permits 10.0.2. The same Microsoft
+[security advisory](https://github.com/dotnet/runtime/security/advisories/GHSA-jhxf-6qff-p2jg)
+covers the runtime and the standalone package.
+
+All five projects target .NET 10. `global.json` pins the SDK without
+roll-forward. JWT bearer authentication is at 10.0.16. EF Core packages and
+the local `dotnet-ef` tool are aligned to 10.0.12; the PostgreSQL provider is 10.0.3. The unused web
 code-generation package is removed. The updated xUnit 2/test tooling no longer
 pulls the legacy .NET Standard HTTP/regex packages. Test package wildcards are
 replaced with explicit versions.
