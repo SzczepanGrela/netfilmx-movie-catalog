@@ -771,3 +771,149 @@ select option {
     .media-credit-summary { align-items: flex-start; }
     .media-credit h2 { margin-bottom: 1.5rem; }
 }
+
+/* Film catalogue and details */
+.nfx-cinema {
+    width: min(100% - clamp(2rem, 6vw, 4rem), 75rem);
+    margin-inline: auto;
+    padding-block: clamp(5.5rem, 7vw, 6rem) 4rem;
+    color: #f5f6fa;
+    font-family: 'Inter', sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.nfx-cinema :is(h1, h2) { font-family: 'Outfit', 'Inter', sans-serif; line-height: 1.05; }
+.nfx-cinema h1 { font-size: clamp(2.2rem, 5vw, 3.9rem); font-weight: 700; }
+.nfx-cinema h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 600; }
+
+.nfx-cinema-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: 'intro artwork';
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.nfx-cinema-intro { grid-area: intro; min-width: 0; }
+.nfx-cinema-hero > .nfx-film-art { grid-area: artwork; }
+.nfx-film-meta { color: #a0a8c0; font-size: .875rem; }
+.nfx-cinema-intro > .nfx-film-meta { margin-block-start: .65rem; }
+.nfx-film-synopsis { color: #e2e5ef; max-width: 58ch; line-height: 1.65; }
+.nfx-cinema-intro > .nfx-film-synopsis { margin-block-start: 1rem; }
+
+.nfx-cinema-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin-block-start: 1.25rem;
+}
+
+.nfx-cinema-play, .nfx-cinema-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    font-weight: 600;
+}
+
+.nfx-cinema-play {
+    justify-content: center;
+    padding: .65rem 1.15rem;
+    background: #7b2cbf;
+    color: #fff;
+    border-radius: .45rem;
+}
+
+.nfx-cinema-play:hover { background: #6b25a7; color: #fff; }
+.nfx-cinema-link { text-decoration: underline; text-underline-offset: .22em; }
+.nfx-cinema-link:hover { color: #dcc4ff; }
+.nfx-cinema a:focus-visible { outline: 3px solid #dcc4ff; outline-offset: 4px; }
+
+.nfx-film-art {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: #0a1128;
+    border: 1px solid rgba(160, 168, 192, .2);
+    border-radius: .45rem;
+}
+
+.nfx-film-art-wide { aspect-ratio: 16 / 9; }
+.nfx-film-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.nfx-film-art-wide img { object-fit: cover; }
+.nfx-film-art img[hidden] { display: none; }
+
+.nfx-cinema-section { margin-block-start: 2.25rem; }
+.nfx-cinema-section:first-child { margin-block-start: 0; }
+.nfx-cinema-section > p { margin-block-start: .8rem; }
+.nfx-film-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem clamp(.8rem, 2vw, 1.5rem);
+    padding: 0;
+    margin: 1.1rem 0 0;
+    list-style: none;
+}
+
+.nfx-film-card {
+    display: grid;
+    gap: .3rem;
+    align-content: start;
+    height: 100%;
+    border-radius: .45rem;
+}
+
+.nfx-film-card-title { margin-block-start: .35rem; font-weight: 600; line-height: 1.3; }
+.nfx-film-card:hover .nfx-film-card-title { text-decoration: underline; text-underline-offset: .22em; }
+.nfx-cinema-collections { padding: 0; margin: .5rem 0 0; list-style: none; }
+.nfx-cinema-collections .nfx-film-art { width: 3rem; }
+
+.nfx-film-detail {
+    display: grid;
+    grid-template-columns: minmax(0, min(26%, 17.5rem)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'poster intro' 'poster copy';
+    align-items: start;
+    justify-content: start;
+    gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
+}
+
+.nfx-detail-poster { grid-area: poster; }
+.nfx-detail-copy { grid-area: copy; min-width: 0; max-width: 52rem; }
+.nfx-film-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    padding: 0;
+    list-style: none;
+}
+.nfx-film-facts:empty { display: none; }
+.nfx-film-detail .media-credit-summary { margin-block: 1.25rem; gap: .1rem 1.5rem; }
+.nfx-film-detail .media-credit-summary p { flex-basis: auto; }
+.nfx-film-info { display: grid; gap: .55rem; margin-block-start: 1rem; }
+.nfx-film-info > div { display: flex; flex-wrap: wrap; gap: .1rem .5rem; }
+.nfx-film-info dt { color: #a0a8c0; }
+.nfx-film-comments article { border-top: 1px solid rgba(160, 168, 192, .2); padding-block: .9rem; }
+.nfx-film-comments article:first-of-type { margin-block-start: .9rem; }
+.nfx-film-comments header span { color: #a0a8c0; }
+
+@media (min-width: 600px) {
+    .nfx-film-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+    .nfx-film-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+    .nfx-film-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+    .nfx-cinema-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'artwork' 'intro'; }
+    .nfx-film-detail { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: 'intro' 'poster' 'copy'; }
+    .nfx-detail-poster { width: min(100%, 12rem); }
+}
