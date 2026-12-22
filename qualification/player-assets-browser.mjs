@@ -23,7 +23,7 @@ fs.mkdirSync(path.dirname(out), {recursive: true});
 fs.mkdirSync(out, {mode: 0o700});
 const engines = process.argv[4] ? [process.argv[4]] : ['chromium', 'firefox'];
 assert.ok(engines.every(name => ['chromium', 'firefox'].includes(name)));
-const result = {scope: 'HTTP watch page and executable player dependencies from exact image; no live provider or media', passed: false, engines: []};
+const result = {scope: 'HTTP film details, watch page and executable player dependencies from exact image; no live provider or media', passed: false, engines: []};
 let browser;
 try {
     for (const name of engines) {
@@ -72,6 +72,17 @@ try {
         entry.hlsLibraryAndCaptionParserExecuted = true;
         for (const required of ['/lib/media-icons/dist/cdn.js', '/lib/hls.js/dist/hls.min.js', '/lib/media-captions/dist/prod.js'])
             assert.ok(entry.loadedAssets.includes(required), `Required lazy dependency was not exercised: ${required}`);
+        await page.setViewportSize({width: 320, height: 800});
+        const details = await page.goto(origin.origin + '/Home/Details/1');
+        assert.equal(details.status(), 200);
+        const playLink = page.locator('main a[href="/Home/Watch/1"]');
+        await playLink.waitFor({state: 'visible'});
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+            'Film details must fit within a 320 px viewport');
+        await playLink.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL(origin.origin + '/Home/Watch/1');
+        entry.narrowDetailsAndKeyboardNavigation = true;
         assert.deepEqual(entry.assetFailures, []);
         assert.deepEqual(entry.pageErrors, []);
         entry.passed = true;

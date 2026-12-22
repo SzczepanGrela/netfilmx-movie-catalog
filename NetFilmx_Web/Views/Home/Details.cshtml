@@ -24,7 +24,7 @@
             </div>
 
             <!-- Info & Actions -->
-            <div style="flex: 1; min-width: 320px;">
+            <div style="flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere;">
                 <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; align-items: center;">
                     @if (!string.IsNullOrEmpty(Model.Video.QualityBadge))
                     {
@@ -51,7 +51,7 @@
                 </p>
 
                 <!-- Metadata Grid -->
-                <div style="background: rgba(10, 17, 40, 0.5); backdrop-filter: blur(16px); border: 1px solid rgba(123, 44, 191, 0.2); border-radius: var(--border-radius); padding: 1.5rem; margin-bottom: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                <div style="background: rgba(10, 17, 40, 0.5); backdrop-filter: blur(16px); border: 1px solid rgba(123, 44, 191, 0.2); border-radius: var(--border-radius); padding: 1.5rem; margin-bottom: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 1.5rem;">
                     @if (!string.IsNullOrEmpty(Model.Video.Director))
                     {
                         <div>
@@ -81,7 +81,7 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div style="display: flex; gap: 1rem; align-items: center;">
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
                     <a asp-controller="Home" asp-action="Watch" asp-route-id="@Model.Video.Id" class="nfx-btn nfx-btn-primary" data-i18n="t_odtworz">
                         ▶ Play
                     </a>
