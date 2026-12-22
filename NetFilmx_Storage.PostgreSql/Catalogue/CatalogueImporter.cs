@@ -52,6 +52,7 @@ public static class CatalogueImporter
         // Database-generated identities keep sequences in step. No seed accounts,
         // network calls, object writes, deletes or upload jobs belong in this tool.
         await db.SaveChangesAsync(cancellationToken);
+        await CatalogueMetadata.UpdateInTransactionAsync(db, plan, origin, apply: true, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 }

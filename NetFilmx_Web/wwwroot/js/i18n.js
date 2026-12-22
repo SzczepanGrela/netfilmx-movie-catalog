@@ -89,6 +89,10 @@
             }
         });
 
+        document.querySelectorAll('[data-label-en][data-label-pl]').forEach(el => {
+            el.textContent = el.getAttribute(`data-label-${currentLang}`);
+        });
+
         // Translate placeholders
         const placeholders = document.querySelectorAll('[data-i18n-placeholder]');
         placeholders.forEach(el => {

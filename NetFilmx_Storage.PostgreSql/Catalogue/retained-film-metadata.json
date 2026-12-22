@@ -1,0 +1,55 @@
+{
+  "categories": {
+    "animation": { "en": "Animation", "pl": "Animacja" },
+    "science-fiction": { "en": "Science fiction", "pl": "Science fiction" },
+    "fantasy": { "en": "Fantasy", "pl": "Fantasy" },
+    "comedy": { "en": "Comedy", "pl": "Komedia" }
+  },
+  "films": {
+    "sintel": {
+      "director": "Colin Levy",
+      "cast": "Halina Reijn, Thom Hoffman",
+      "durationMinutes": 15,
+      "categories": ["animation", "fantasy"],
+      "sources": ["https://durian.blender.org/about/", "https://s3.amazonaws.com/soma-siggraphencore/SVR_ProgramGuide.pdf#page=39"]
+    },
+    "tears-of-steel": {
+      "director": "Ian Hubert",
+      "cast": "Derek de Lint, Sergio Hasselbaink, Rogier Schippers, Vanja Rukavina, Denise Rebergen, Jody Bhe",
+      "durationMinutes": 12,
+      "categories": ["science-fiction"],
+      "sources": ["https://mango.blender.org/about/", "https://studio.blender.org/projects/tears-of-steel/pages/credits/"]
+    },
+    "charge": {
+      "director": "Hjalti Hjálmarsson",
+      "durationMinutes": 4,
+      "categories": ["animation", "science-fiction"],
+      "sources": ["https://studio.blender.org/projects/charge/pages/credits/"]
+    },
+    "elephants-dream": {
+      "director": "Bassam Kurdali",
+      "cast": "Tygo Gernandt, Cas Jansen",
+      "durationMinutes": 11,
+      "categories": ["animation", "science-fiction"],
+      "sources": ["https://orange.blender.org/press/"]
+    },
+    "caminandes-llama-drama": {
+      "director": "Pablo Vazquez",
+      "durationMinutes": 2,
+      "categories": ["animation", "comedy"],
+      "sources": ["https://www.janmorgenstern.com/category/references/page/3/"]
+    },
+    "caminandes-gran-dillama": {
+      "director": "Pablo Vazquez",
+      "durationMinutes": 2,
+      "categories": ["animation", "comedy"],
+      "sources": ["https://studio.blender.org/projects/caminandes-2/pages/credits/"]
+    },
+    "caminandes-llamigos": {
+      "director": "Pablo Vazquez",
+      "durationMinutes": 3,
+      "categories": ["animation", "comedy"],
+      "sources": ["https://studio.blender.org/projects/caminandes-3/pages/credits/"]
+    }
+  }
+}

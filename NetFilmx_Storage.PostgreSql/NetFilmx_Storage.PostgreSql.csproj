@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Catalogue/retained-media.json" />
+    <EmbeddedResource Include="Catalogue/retained-film-metadata.json" />
   </ItemGroup>
 </Project>

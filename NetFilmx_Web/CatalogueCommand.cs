@@ -9,9 +9,10 @@ public static class CatalogueCommand
 {
     public static async Task<int> RunAsync(string[] args)
     {
-        if (args is not ["plan"] && args is not ["import", "--confirm-empty-database", "--confirm-reviewed-media"])
+        if (args is not (["plan"] or ["import", "--confirm-empty-database", "--confirm-reviewed-media"]
+            or ["metadata", "plan" or "apply"]))
         {
-            Console.Error.WriteLine("Usage: catalogue plan | catalogue import --confirm-empty-database --confirm-reviewed-media");
+            Console.Error.WriteLine("Usage: catalogue plan | catalogue import --confirm-empty-database --confirm-reviewed-media | catalogue metadata plan | catalogue metadata apply");
             return 2;
         }
 
@@ -32,16 +33,22 @@ public static class CatalogueCommand
 
         try
         {
-            plan.EnsureReadyForImport();
             var connection = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
             if (string.IsNullOrWhiteSpace(connection))
-                throw new CatalogueImportException("Set ConnectionStrings__DefaultConnection for the separate empty PostgreSQL database.");
+                throw new CatalogueImportException("Set ConnectionStrings__DefaultConnection for the intended PostgreSQL database.");
             var origin = Environment.GetEnvironmentVariable("CloudflareR2__PublicUrl");
             if (string.IsNullOrWhiteSpace(origin))
                 throw new CatalogueImportException("Set CloudflareR2__PublicUrl to the reviewed media HTTPS origin.");
             await using var db = new NetFilmxDbContext(new DbContextOptionsBuilder<NetFilmxDbContext>()
                 .UseNpgsql(connection, options => options.MigrationsAssembly(NetFilmxDatabaseOptions.PostgreSqlMigrationsAssembly))
                 .Options);
+            if (args[0] == "metadata")
+            {
+                var report = await CatalogueMetadata.UpdateAsync(db, plan, origin, apply: args[1] == "apply");
+                Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+                return 0;
+            }
+
             await CatalogueImporter.ImportAsync(db, plan, origin);
             Console.WriteLine($"Imported {plan.Videos.Length} videos and {plan.Series.Length} series.");
             return 0;
@@ -53,7 +60,7 @@ public static class CatalogueCommand
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("Catalogue import failed; verify database configuration and schema.");
+            Console.Error.WriteLine("Catalogue operation failed; verify database configuration and schema.");
             return 1;
         }
     }

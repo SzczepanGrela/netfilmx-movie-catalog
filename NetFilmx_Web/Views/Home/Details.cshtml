@@ -3,7 +3,12 @@
 @{
     ViewData["Title"] = Model.Video.Title;
     var filmCredit = NetFilmx_Web.Services.RetainedMediaCredits.Find(Model.Video, Configuration["CloudflareR2:PublicUrl"]);
-    var duration = Model.Video.DurationMinutes.HasValue ? $"{Model.Video.DurationMinutes.Value / 60}h {Model.Video.DurationMinutes.Value % 60}min" : "";
+    var duration = Model.Video.DurationMinutes switch
+    {
+        >= 60 and var minutes => $"{minutes / 60}h {minutes % 60} min",
+        > 0 and var minutes => $"{minutes} min",
+        _ => ""
+    };
 }
 
 <div style="padding-top: 80px; min-height: 100vh; position: relative;">
@@ -73,7 +78,8 @@
                             <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem;">
                                 @foreach (var cat in Model.Categories)
                                 {
-                                    <span style="background: rgba(123, 44, 191, 0.2); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.85rem; color: #d8b4fe;">@cat.Name</span>
+                                    <span style="background: rgba(123, 44, 191, 0.2); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.85rem; color: #d8b4fe;"
+                                          data-label-en="@cat.GetLocalizedName("en")" data-label-pl="@cat.GetLocalizedName("pl")">@cat.GetLocalizedName(Context.Request.Cookies["nfx_lang"])</span>
                                 }
                             </div>
                         </div>

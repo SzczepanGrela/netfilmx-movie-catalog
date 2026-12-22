@@ -25,10 +25,11 @@
                 {
                     <div class="nfx-search-divider"></div>
                     <select name="categoryId" class="nfx-search-select" onchange="this.form.submit()">
-                        <option value="">All Categories</option>
+                        <option value="" data-i18n="t_wszystkie_kategorie">All categories</option>
                         @foreach (var cat in Model.Categories)
                         {
-                            <option value="@cat.Id" selected="@(Model.SelectedCategoryId == cat.Id ? "selected" : null)">@cat.Name</option>
+                            <option value="@cat.Id" selected="@(Model.SelectedCategoryId == cat.Id ? "selected" : null)"
+                                    data-label-en="@cat.GetLocalizedName("en")" data-label-pl="@cat.GetLocalizedName("pl")">@cat.GetLocalizedName(Context.Request.Cookies["nfx_lang"])</option>
                         }
                     </select>
                 }
