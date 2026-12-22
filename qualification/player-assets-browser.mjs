@@ -122,6 +122,12 @@ try {
         await playLink.focus();
         await page.keyboard.press('Enter');
         await page.waitForURL(origin.origin + '/Home/Watch/2');
+        assert.equal(await page.locator('#watch-title').innerText(), 'Tears of Steel');
+        assert.equal(await page.locator('.nfx-watch-heading a').getAttribute('href'), '/Home/Details/2');
+        assert.equal(await page.locator('.nfx-watch-poster').count(), 1);
+        assert.equal(await page.locator('.nfx-watch-summary .media-credit-details').getAttribute('href'), '/Home/Credits#credit-tears-of-steel');
+        assert.ok(await fitsViewport(), 'The Watch page overflows at 320 px');
+
         entry.narrowDetailsAndKeyboardNavigation = true;
         entry.catalogueAndDetailsResponsive = true;
         assert.deepEqual(entry.assetFailures, []);

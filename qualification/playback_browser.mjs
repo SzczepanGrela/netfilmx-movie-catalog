@@ -152,6 +152,10 @@ try{
   if(grantPosts!==1)throw Error('Background access did not issue exactly one grant');
   if(!await page.evaluate(()=>document.querySelector('#main-video-player').paused))throw Error('Autoplay without viewer intent');
   if(await page.locator('#playback-verification').isVisible())throw Error('Verification overlay remains after background loading');
+  const poster=page.locator('.nfx-watch-poster');
+  await page.waitForFunction(()=>document.querySelector('.nfx-watch-poster')?.naturalWidth>0);
+  if(!await poster.isVisible())throw Error('The film poster should remain visible until playback starts');
+
   entry.backgroundAccessAndDelayedSdkReady=true;
   const centralPlay=page.locator('#playback-toggle');
   if(!await centralPlay.isVisible()||await centralPlay.innerText()!=='Play film')throw Error('Ready player lacks a central Play');
@@ -160,6 +164,8 @@ try{
   await centralPlay.focus();await page.keyboard.press('Enter');
   await page.waitForFunction(()=>document.querySelector('#main-video-player')?.currentTime>1,{},{timeout:20000});
   if(await centralPlay.isVisible())throw Error('Central Play overlaps running video');
+  if(await poster.isVisible())throw Error('Poster obscures the playing frame');
+
   // Real pause/resume at desktop and narrow widths: one central action, usable
   // with a keyboard, no renewed verification, no seek or caption reset.
   entry.centralPauseResume=[];
@@ -168,6 +174,8 @@ try{
    await page.evaluate(()=>document.querySelector('#main-video-player').pause());
    await centralPlay.waitFor({state:'visible'});
    if(await centralPlay.innerText()!=='Resume')throw Error('Paused player lacks Resume');
+   if(await poster.isVisible())throw Error('Poster obscures the paused frame');
+
    const pausedAt=await page.evaluate(()=>document.querySelector('#main-video-player').currentTime);
    await page.locator('#playback-gate').screenshot({path:path.join(out,engine+'-paused-'+width+'.png')});
    if(width===375&&await page.locator('.vds-video-layout[data-sm] .vds-play-button:visible').count())throw Error('Duplicate mobile central Play');
