@@ -18,6 +18,10 @@ public static class RetainedMediaCredits
     private const string Frame = "Frame extracted at 00:30. Display backgrounds may resize, crop and blur the image.";
     private const string Hls = "Adaptive HLS prepared from the retained original, with H.264 video at resolutions no larger than the source and stereo AAC from the first audio track. Complete film and closing credits preserved. Original retained.";
 
+    private const string SpringSource = "https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm";
+    private const string CoffeeRunSource = "https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm";
+    private const string OpenMovieHls = "Full film and original closing credits preserved. The linked downloadable WebM was re-encoded to H.264 and stereo AAC for adaptive HLS.";
+
     public static IReadOnlyList<FilmCredit> All { get; } = Array.AsReadOnly(new FilmCredit[]
     {
         new("sintel", "Sintel", "© Blender Foundation · Durian", "Director: Colin Levy. Music and sound: Jan Morgenstern.",
@@ -57,7 +61,21 @@ public static class RetainedMediaCredits
             "Director: Pablo Vazquez. Music: Torin Borrowdale. Sound design: Sander Houtman.", "https://studio.blender.org/projects/caminandes-3/pages/credits/", "CC BY 4.0", By40,
             Hls, null,
             [new("Poster", "© Blender Foundation · Llamigos team", "https://studio.blender.org/projects/caminandes-3/", "CC BY 4.0", By40, Crop),
-             new("Backdrop", "© Blender Foundation · Llamigos team", "https://studio.blender.org/projects/caminandes-3/", "CC BY 4.0", By40, Frame)])
+             new("Backdrop", "© Blender Foundation · Llamigos team", "https://studio.blender.org/projects/caminandes-3/", "CC BY 4.0", By40, Frame)]),
+        new("spring", "Spring", "© Blender Foundation · cloud.blender.org/spring",
+            "Director: Andy Goralczyk. Music: Torin Borrowdale. Sound design: Sander Houtman.",
+            SpringSource, "CC BY 4.0", By40, OpenMovieHls, null,
+            [new("Poster", "© Blender Foundation · Spring team", SpringSource, "CC BY 4.0", By40,
+                "Frame at 03:52.5, centre-cropped to 2:3 and resized."),
+             new("Backdrop", "© Blender Foundation · Spring team", SpringSource, "CC BY 4.0", By40,
+                "Frame at 05:07.5, resized for display.")]),
+        new("coffee-run", "Coffee Run", "© Blender Foundation · studio.blender.org",
+            "Director: Hjalti Hjálmarsson. Music: Hrafn Thoroddsen. Sound design: Sander Houtman.",
+            CoffeeRunSource, "CC BY 4.0", By40, OpenMovieHls, null,
+            [new("Poster", "© Blender Foundation · Coffee Run team", CoffeeRunSource, "CC BY 4.0", By40,
+                "Frame at 01:21, centre-cropped to 2:3 and resized."),
+             new("Backdrop", "© Blender Foundation · Coffee Run team", CoffeeRunSource, "CC BY 4.0", By40,
+                "Frame at 01:27, resized for display.")])
     });
 
     // Bind notices to the shipped manifest and configured origin. Titles and

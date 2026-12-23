@@ -409,7 +409,7 @@ class Harness:
                 self.cli(self.tools, runtime, "import-fixture")
                 self.cli(self.tools, runtime, "refuse-repeat")
             initial = json.loads(self.cli(self.tools, runtime, "counts").stdout)
-            if initial != {"videos":7,"series":1,"episode_links":3,"users":0,"sessions":0,"comments":0,"likes":0,"purchases":0,"upload_intents":0}:
+            if initial != {"videos":plan["videos"],"series":1,"episode_links":3,"users":0,"sessions":0,"comments":0,"likes":0,"purchases":0,"upload_intents":0}:
                 raise Failure("Fixture catalogue counts/empty history differ")
             self.result["initial_counts"] = initial
             self.sql(pg, "CREATE DATABASE nonempty OWNER qual_admin;")
@@ -506,7 +506,7 @@ class Harness:
                 self.retire(a_cid); self.retire(b_cid)
                 for cid in [a_cid,b_cid]:self.remove(cid)
                 before_snapshot=json.loads(self.cli(self.tools,runtime,"snapshot-retained").stdout)
-                self.phase("Same named PG18 parent volume survives container recreation; IDs, 17 mappings, readiness, keys and CSRF retained")
+                self.phase("Same named PG18 parent volume survives container recreation; IDs, media mappings, readiness, keys and CSRF retained")
             dump=self.output/"catalogue.dump"
             restore_started=time.monotonic()
             with dump.open("xb") as file:

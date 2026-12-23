@@ -19,13 +19,7 @@ public static class CatalogueMetadata
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (apply)
-        {
-            await db.Database.ExecuteSqlRawAsync("""
-                SET LOCAL lock_timeout = '5s';
-                LOCK TABLE "Videos", "Categories", "CategoryTranslations", "VideoCategory"
-                IN SHARE ROW EXCLUSIVE MODE;
-                """, cancellationToken);
-        }
+            await LockForUpdateAsync(db, cancellationToken);
         else
         {
             await db.Database.ExecuteSqlRawAsync("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY;",
@@ -37,8 +31,15 @@ public static class CatalogueMetadata
         return report;
     }
 
+    internal static Task<int> LockForUpdateAsync(NetFilmxDbContext db, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlRawAsync("""
+            SET LOCAL lock_timeout = '5s';
+            LOCK TABLE "Videos", "Categories", "CategoryTranslations", "VideoCategory"
+            IN SHARE ROW EXCLUSIVE MODE;
+            """, cancellationToken);
+
     internal static async Task<Report> UpdateInTransactionAsync(NetFilmxDbContext db, CataloguePlan plan, Uri origin,
-        bool apply, CancellationToken cancellationToken)
+        bool apply, CancellationToken cancellationToken, IReadOnlySet<string>? selected = null)
     {
         using var stream = typeof(CatalogueMetadata).Assembly.GetManifestResourceStream(
             "NetFilmx_Storage.PostgreSql.Catalogue.retained-film-metadata.json")!;
@@ -49,7 +50,7 @@ public static class CatalogueMetadata
         if (!metadata.Films.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(plan.Videos.Select(video => video.Slug)))
             throw new CatalogueImportException("Film metadata and catalogue slugs differ.");
 
-        var urls = plan.Videos.ToDictionary(video => video.Slug,
+        var urls = plan.Videos.Where(video => selected is null || selected.Contains(video.Slug)).ToDictionary(video => video.Slug,
             video => new Uri(origin, video.PlaybackObjectKey!).AbsoluteUri, StringComparer.Ordinal);
         var playbackUrls = urls.Values.ToArray();
         var videoQuery = db.Videos.Where(video => playbackUrls.Contains(video.VideoUrl)).Include(video => video.Categories);
@@ -61,12 +62,14 @@ public static class CatalogueMetadata
                 throw new CatalogueImportException($"Expected exactly one current playback match for '{slug}'.");
         }
 
+        var films = metadata.Films.Where(entry => urls.ContainsKey(entry.Key)).ToArray();
+        var categoryKeys = films.SelectMany(entry => entry.Value.Categories).ToHashSet(StringComparer.Ordinal);
         var categoryQuery = db.Categories.Include(category => category.Translations);
         var existing = await (apply ? categoryQuery : categoryQuery.AsNoTracking()).ToListAsync(cancellationToken);
         var categories = new Dictionary<string, Category>(StringComparer.Ordinal);
         var newCategories = 0;
         var newTranslations = 0;
-        foreach (var (key, labels) in metadata.Categories)
+        foreach (var (key, labels) in metadata.Categories.Where(entry => categoryKeys.Contains(entry.Key)))
         {
             var known = existing.Where(category => SameLabel(category.Name, labels.En) ||
                 SameLabel(category.Name, labels.Pl) || category.Translations.Any(translation =>
@@ -91,7 +94,7 @@ public static class CatalogueMetadata
         }
 
         var entries = new List<FilmChange>();
-        foreach (var (slug, film) in metadata.Films)
+        foreach (var (slug, film) in films)
         {
             var video = matches[urls[slug]].Single();
             var director = string.IsNullOrWhiteSpace(video.Director) ? film.Director : null;

@@ -35,18 +35,8 @@ public static class CatalogueImporter
         db.Series.AddRange(series.Values);
         foreach (var item in plan.Videos)
         {
-            // URLs reference retained keys, independent of generated database IDs.
-            var video = new Video(item.Title, item.Description, item.Price,
-                new Uri(origin, item.PlaybackObjectKey!).AbsoluteUri,
-                new Uri(origin, item.PosterObjectKey).AbsoluteUri)
-            {
-                ReleaseYear = item.ReleaseYear,
-                BackdropUrl = item.BackdropObjectKey is null ? null : new Uri(origin, item.BackdropObjectKey).AbsoluteUri
-            };
+            var video = CreateVideo(item, origin);
             if (item.SeriesSlug is not null) video.Series.Add(series[item.SeriesSlug]);
-            foreach (var track in item.Subtitles ?? [])
-                video.Subtitles.Add(new VideoSubtitle(track.TrackKey, track.Language, track.Label,
-                    new Uri(origin, track.ObjectKey!).AbsoluteUri, track.Position));
             db.Videos.Add(video);
         }
         // Database-generated identities keep sequences in step. No seed accounts,
@@ -54,5 +44,56 @@ public static class CatalogueImporter
         await db.SaveChangesAsync(cancellationToken);
         await CatalogueMetadata.UpdateInTransactionAsync(db, plan, origin, apply: true, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    public static async Task<int> AddFilmsAsync(NetFilmxDbContext db, CataloguePlan plan, string publicBaseUrl,
+        IReadOnlyCollection<string> slugs, CancellationToken cancellationToken = default)
+    {
+        plan.EnsureReadyForImport();
+        var origin = CataloguePlan.ValidateBaseUrl(publicBaseUrl);
+        if (!db.Database.IsNpgsql()) throw new CatalogueImportException("Adding catalogue films requires PostgreSQL.");
+        var selected = slugs.ToHashSet(StringComparer.Ordinal);
+        var items = plan.Videos.Where(item => selected.Contains(item.Slug)).ToArray();
+        if (items.Length == 0 || items.Length != slugs.Count || items.Any(item => item.SeriesSlug is not null))
+            throw new CatalogueImportException("Choose distinct standalone film slugs from the embedded catalogue.");
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await CatalogueMetadata.LockForUpdateAsync(db, cancellationToken);
+        var added = 0;
+        foreach (var item in items)
+        {
+            var candidate = CreateVideo(item, origin);
+            var existing = await db.Videos.Where(video => video.VideoUrl == candidate.VideoUrl || video.Title == item.Title)
+                .Select(video => new { video.VideoUrl, video.ThumbnailUrl, video.BackdropUrl })
+                .ToListAsync(cancellationToken);
+            if (existing.Count == 0)
+            {
+                db.Videos.Add(candidate);
+                added++;
+                continue;
+            }
+            if (existing.Count != 1 || existing[0].VideoUrl != candidate.VideoUrl ||
+                existing[0].ThumbnailUrl != candidate.ThumbnailUrl || existing[0].BackdropUrl != candidate.BackdropUrl)
+                throw new CatalogueImportException($"Existing catalogue entry conflicts with '{item.Slug}'.");
+        }
+        await db.SaveChangesAsync(cancellationToken);
+        await CatalogueMetadata.UpdateInTransactionAsync(db, plan, origin, apply: true, cancellationToken, selected);
+        await transaction.CommitAsync(cancellationToken);
+        return added;
+    }
+
+    private static Video CreateVideo(CatalogueVideo item, Uri origin)
+    {
+        var video = new Video(item.Title, item.Description, item.Price,
+            new Uri(origin, item.PlaybackObjectKey!).AbsoluteUri,
+            new Uri(origin, item.PosterObjectKey).AbsoluteUri)
+        {
+            ReleaseYear = item.ReleaseYear,
+            BackdropUrl = item.BackdropObjectKey is null ? null : new Uri(origin, item.BackdropObjectKey).AbsoluteUri
+        };
+        foreach (var track in item.Subtitles ?? [])
+            video.Subtitles.Add(new VideoSubtitle(track.TrackKey, track.Language, track.Label,
+                new Uri(origin, track.ObjectKey!).AbsoluteUri, track.Position));
+        return video;
     }
 }

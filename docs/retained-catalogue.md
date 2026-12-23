@@ -1,8 +1,8 @@
 # Preparing the retained-media catalogue
 
-The release candidate includes an explicit catalogue plan for seven distinct
-films/episodes and the Caminandes series. Source and artwork keys are retained;
-the October 17 target is a new adaptive HLS presentation for every film.
+The embedded plan covers nine films and episodes, including the Caminandes
+series. The seven October entries use their original retained media keys.
+Spring and Coffee Run use the sources and adaptive HLS bundles documented below.
 The old SQLite catalogue, the local demo SQL and the generated media manifest
 are separate sources; neither the demo SQL nor the old generated seeder is an
 authoritative map of retained media.
@@ -29,8 +29,8 @@ dotnet run --project NetFilmx_Web --no-launch-profile -- catalogue plan
 
 For a published application, use `dotnet NetFilmx_Web.dll catalogue plan`.
 This administrative path exits before starting HTTP, Hangfire or startup
-migrations. Schema 2 now prints seven published HLS references, ten published
-Sintel subtitle tracks and empty pending lists. The source keys remain:
+migrations. Schema 2 reports the planned HLS and subtitle references, including
+any pending keys. These are the seven October source keys:
 
 | Film/episode | Retained source key | Playback candidate |
 | --- | --- | --- |
@@ -43,9 +43,8 @@ Sintel subtitle tracks and empty pending lists. The source keys remain:
 | Caminandes: Llamigos | videos/caminandes-llamigos.webm | Versioned HLS master |
 
 After accepted publication/readback and NHP17-1, the operator authorized the
-exact seventeen-reference patch on October 18. The embedded manifest is
-byte-identical to the approved seven-film HLS proposal. Existing source/artwork
-keys, labels, prices, credits and earlier evidence remain intact.
+exact seventeen-reference patch on October 18. The October release used the approved seven-film HLS proposal. The existing
+films retain those playback keys in the expanded manifest.
 
 The [media review](media-review.md) records provenance; the
 [subtitle contract](subtitles.md) preserves all ten original languages.
@@ -132,14 +131,44 @@ The write fills missing fields and links in one transaction. Restart the web
 app after applying to rebuild its in-memory search index. The empty-database
 import uses the same editorial data.
 
+## Spring and Coffee Run
+
+| Film | Reviewed source | Source SHA-256 |
+| --- | --- | --- |
+| Spring (2019), 7:44 | [Blender Studio licence](https://studio.blender.org/projects/spring/pages/about/) · [Full WebM with original soundtrack](https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm) | `d691a199035cc7d295210b286f8f6734893c7d4358d228081af6f0da98a56343` |
+| Coffee Run (2020), 3:05 | [Blender Studio licence](https://studio.blender.org/projects/coffee-run/pages/licensing/) · [Full WebM with original soundtrack](https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm) | `cd58fc73847d22e64fe7c1a3e5fb9de0c427282b11a79f83d121d8acbd9390c4` |
+
+Both downloaded files end with a Creative Commons Attribution 4.0 notice.
+The HLS encodes retain the complete films and closing credits. Each film
+has a 480×720 poster cropped from a reviewed frame and a wider frame as its
+backdrop. The attribution page links the downloadable originals, creators,
+licences and changes. The extracted artwork uses frames from the story scenes.
+The existing gateway delivers media without DRM. [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/legalcode.en)
+
+The local inventory covers 341 files and 445,235,811 bytes, including both
+WebMs, three HLS variant playlists per film, segments and four images. Its
+SHA-256 is `22ca22697a1dfd9bdd58f1f08907085fd820760899d7139f9b1c8d1df85e458a`. The
+HLS verifier checked checksums, references, segment alignment, stream formats
+and source duration through the credits. Before adding catalogue rows, upload
+these immutable keys to `netfilmx-assets`, verify them against the inventory,
+and deploy the Worker allowlist with the existing bindings. The original
+seven-film compiler and publication record document the October snapshot.
+
+After the Worker serves the new artwork and media through its usual routes,
+run the updated web image against the existing database and add both films
+in a single transaction using the standard database and media-origin settings.
+
+```bash
+dotnet NetFilmx_Web.dll catalogue add --confirm-reviewed-media spring coffee-run
+```
+
+The add command uses the embedded standalone film definitions, assigns new
+IDs and reuses matching categories. It rejects conflicting media identities
+and repeating it creates zero rows. Restart the web app to refresh its search
+index, then check catalogue navigation, per-film credits and playback.
+
 ## Candidates for a future release
 
-- **Spring (2019)**. Original soundtrack, CC BY 4.0, no dialogue. First choice
-  for the next short. [Blender Studio licence](https://studio.blender.org/projects/spring/pages/about/)
-  · [Full WebM](https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm)
-- **Coffee Run (2020)**. CC BY 4.0.
-  [Blender Studio licence](https://studio.blender.org/projects/coffee-run/pages/licensing/)
-  · [Full WebM](https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm)
 - **Big Buck Bunny (2008)**. Original movie release, CC BY 3.0.
   [Licence and attribution](https://peach.blender.org/about/) · [Original release](https://peach.blender.org/download/)
 - **Sol Levante (2020)**. Netflix Open Content assets, CC BY 4.0. Check the
