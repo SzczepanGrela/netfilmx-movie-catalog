@@ -10,9 +10,9 @@ public static class CatalogueCommand
     public static async Task<int> RunAsync(string[] args)
     {
         if (args is not (["plan"] or ["import", "--confirm-empty-database", "--confirm-reviewed-media"]
-            or ["metadata", "plan" or "apply"]))
+            or ["metadata", "plan" or "apply"] or ["add", "--confirm-reviewed-media", _, ..]))
         {
-            Console.Error.WriteLine("Usage: catalogue plan | catalogue import --confirm-empty-database --confirm-reviewed-media | catalogue metadata plan | catalogue metadata apply");
+            Console.Error.WriteLine("Usage: catalogue plan | catalogue import --confirm-empty-database --confirm-reviewed-media | catalogue metadata plan | catalogue metadata apply | catalogue add --confirm-reviewed-media <slug> ...");
             return 2;
         }
 
@@ -46,6 +46,13 @@ public static class CatalogueCommand
             {
                 var report = await CatalogueMetadata.UpdateAsync(db, plan, origin, apply: args[1] == "apply");
                 Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+                return 0;
+            }
+
+            if (args[0] == "add")
+            {
+                var added = await CatalogueImporter.AddFilmsAsync(db, plan, origin, args[2..]);
+                Console.WriteLine(JsonSerializer.Serialize(new { added }));
                 return 0;
             }
 

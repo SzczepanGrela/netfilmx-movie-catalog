@@ -71,7 +71,7 @@ snapshot() {
         SELECT "Id", "VideoId", "TrackKey", "Language", "Label", "Url", "Position" FROM "VideoSubtitles" ORDER BY "Id";'
 }
 initial_catalogue=$(snapshot)
-[[ "${initial_catalogue%%$'\n'*}" == '7|1|3|10|0' ]]
+[[ "${initial_catalogue%%$'\n'*}" == '9|1|3|10|0' ]]
 if docker run "${catalogue_args[@]}" "$image" catalogue import --confirm-empty-database --confirm-reviewed-media; then
     echo 'Repeated catalogue import unexpectedly succeeded.' >&2; exit 1
 fi

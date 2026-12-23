@@ -316,7 +316,7 @@ public sealed class PostgreSqlMigrationTests : IAsyncLifetime
         var plan = CataloguePlan.Load();
         await CatalogueImporter.ImportAsync(db, plan, "https://media.example.test");
         db.ChangeTracker.Clear();
-        Assert.Equal(7, await db.Videos.CountAsync());
+        Assert.Equal(plan.Videos.Length, await db.Videos.CountAsync());
         Assert.Equal(10, await db.VideoSubtitles.CountAsync());
         Assert.Equal(4, await db.Categories.CountAsync());
         Assert.Equal(8, await db.CategoryTranslations.CountAsync());
@@ -377,7 +377,7 @@ public sealed class PostgreSqlMigrationTests : IAsyncLifetime
         db.ChangeTracker.Clear();
 
         var preview = await CatalogueMetadata.UpdateAsync(db, plan, origin, apply: false);
-        Assert.Equal(7, preview.Films.Count);
+        Assert.Equal(plan.Videos.Length, preview.Films.Count);
         Assert.Equal(3, preview.NewCategories);
         Assert.Equal(7, preview.NewTranslations);
         Assert.Equal(1, await db.Categories.CountAsync());
@@ -463,6 +463,39 @@ public sealed class PostgreSqlMigrationTests : IAsyncLifetime
         Assert.Equal("retained-user", (await db.Users.SingleAsync()).Username);
         Assert.False(await db.Videos.AnyAsync());
         Assert.False(await db.Series.AnyAsync());
+    }
+
+    [PostgreSqlFact]
+    public async Task CatalogueAdd_AddsReviewedFilmsToExistingCatalogueAndRollsBackConflicts()
+    {
+        const string origin = "https://media.example.test";
+        await using var db = OpenContext();
+        await db.Database.MigrateAsync();
+        var plan = CataloguePlan.Load();
+        string[] selected = ["spring", "coffee-run"];
+        var previousFilms = plan.Videos.Where(item => !selected.Contains(item.Slug)).ToArray();
+        foreach (var item in previousFilms)
+            db.Videos.Add(new Video(item.Title, item.Description, item.Price,
+                $"{origin}/{item.PlaybackObjectKey}", $"{origin}/{item.PosterObjectKey}"));
+        var conflicting = new Video("Coffee Run", "Different copy", 0, "/other.mp4", "/other.jpg");
+        db.Videos.Add(conflicting);
+        await db.SaveChangesAsync();
+        var previousIds = await db.Videos.Where(video => video.Id != conflicting.Id).Select(video => video.Id).ToArrayAsync();
+        await Assert.ThrowsAsync<CatalogueImportException>(() => CatalogueImporter.AddFilmsAsync(db, plan, origin, selected));
+        db.ChangeTracker.Clear();
+        Assert.False(await db.Videos.AnyAsync(video => video.Title == "Spring"));
+        db.Videos.Remove(await db.Videos.SingleAsync(video => video.Id == conflicting.Id));
+        await db.SaveChangesAsync();
+
+        Assert.Equal(2, await CatalogueImporter.AddFilmsAsync(db, plan, origin, selected));
+        Assert.Equal(0, await CatalogueImporter.AddFilmsAsync(db, plan, origin, selected));
+        db.ChangeTracker.Clear();
+        Assert.Equal(plan.Videos.Length, await db.Videos.CountAsync());
+        Assert.False(await db.Videos.AnyAsync(video => previousIds.Contains(video.Id) && video.Director != null));
+        var spring = await db.Videos.Include(video => video.Categories).SingleAsync(video => video.Title == "Spring");
+        Assert.Equal("Andy Goralczyk", spring.Director);
+        Assert.Equal(8, spring.DurationMinutes);
+        Assert.Equal(2, spring.Categories.Count);
     }
 
     private static CataloguePlan ReadyTestCatalogue()

@@ -5,11 +5,11 @@ namespace NetFilmx_Tests.Unit.Catalogue;
 public sealed class CataloguePlanTests
 {
     [Fact]
-    public void RetainedPlan_IsReadyWithSevenPublishedHlsMastersAndRetainedOriginals()
+    public void RetainedPlan_IsReadyWithNinePublishedHlsMastersAndRetainedOriginals()
     {
         var plan = CataloguePlan.Load();
-        Assert.Equal(7, plan.Videos.Length);
-        Assert.Equal(7, plan.Videos.Select(v => v.Slug).Distinct().Count());
+        Assert.Equal(9, plan.Videos.Length);
+        Assert.Equal(9, plan.Videos.Select(v => v.Slug).Distinct().Count());
         Assert.Equal(3, plan.Videos.Count(v => v.SeriesSlug == "caminandes"));
         plan.EnsureReadyForImport();
         Assert.All(plan.Videos, v =>

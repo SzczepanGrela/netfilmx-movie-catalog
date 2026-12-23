@@ -50,6 +50,18 @@
       "durationMinutes": 3,
       "categories": ["animation", "comedy"],
       "sources": ["https://studio.blender.org/projects/caminandes-3/pages/credits/"]
+    },
+    "spring": {
+      "director": "Andy Goralczyk",
+      "durationMinutes": 8,
+      "categories": ["animation", "fantasy"],
+      "sources": ["https://studio.blender.org/projects/spring/pages/about/", "https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm"]
+    },
+    "coffee-run": {
+      "director": "Hjalti Hjálmarsson",
+      "durationMinutes": 3,
+      "categories": ["animation"],
+      "sources": ["https://studio.blender.org/projects/coffee-run/pages/credits/", "https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm"]
     }
   }
 }

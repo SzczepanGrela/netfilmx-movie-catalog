@@ -43,7 +43,7 @@ internal static class Entry
                     var origin = CataloguePlan.ValidateBaseUrl(Environment.GetEnvironmentVariable("CloudflareR2__PublicUrl")!);
                     plan.EnsureReadyForImport();
                     var videos = await db.Videos.Include(v => v.Subtitles).Include(v => v.Series).OrderBy(v => v.Id).ToArrayAsync(deadline.Token);
-                    Require(videos.Length == 7 && await db.Series.CountAsync(deadline.Token) == 1, "Real catalogue counts");
+                    Require(videos.Length == plan.Videos.Length && await db.Series.CountAsync(deadline.Token) == 1, "Real catalogue counts");
                     Require(videos.Sum(v => v.Series.Count) == 3 && videos.Sum(v => v.Subtitles.Count) == 10, "Real catalogue links");
                     if (args[0] == "verify-retained") Require(!await db.Users.AnyAsync(deadline.Token), "No imported users");
                     foreach (var expected in plan.Videos)
@@ -63,7 +63,7 @@ internal static class Entry
                                 && saved.Label == track.Label && saved.Position == track.Position, "Real subtitle mapping");
                         }
                     }
-                    Console.WriteLine(JsonSerializer.Serialize(new { videos = 7, series = 1, episode_links = 3, subtitles = 10,
+                    Console.WriteLine(JsonSerializer.Serialize(new { videos = plan.Videos.Length, series = 1, episode_links = 3, subtitles = 10,
                         series_rows = await db.Series.OrderBy(s => s.Id).Select(s => new { s.Id, s.Name }).ToArrayAsync(deadline.Token),
                         mappings = videos.Select(v => new { v.Id, v.Title, v.VideoUrl,
                             series_ids = v.Series.OrderBy(s => s.Id).Select(s => s.Id),
@@ -71,7 +71,7 @@ internal static class Entry
                     break;
                 case "import-fixture":
                     await CatalogueImporter.ImportAsync(db, fixture, MediaOrigin, deadline.Token);
-                    Require(await db.Videos.CountAsync(deadline.Token) == 7, "Video count");
+                    Require(await db.Videos.CountAsync(deadline.Token) == fixture.Videos.Length, "Video count");
                     Require(await db.Users.CountAsync(deadline.Token) == 0, "No imported accounts");
                     var series = await db.Series.Include(s => s.Videos).SingleAsync(deadline.Token);
                     Require(series.Name == "Caminandes" && series.Videos.Count == 3, "Episode links");
@@ -85,11 +85,11 @@ internal static class Entry
                         Require(next.Id > maximum, "Generated sequence");
                         await tx.RollbackAsync(deadline.Token);
                     }
-                    Console.WriteLine("{\"fixture_import\":true,\"videos\":7,\"series\":1,\"episode_links\":3,\"sequence\":true}");
+                    Console.WriteLine(JsonSerializer.Serialize(new { fixture_import = true, videos = fixture.Videos.Length, series = 1, episode_links = 3, sequence = true }));
                     break;
                 case "refuse-repeat":
                     await Refuse(db, fixture, deadline.Token);
-                    Require(await db.Videos.CountAsync(deadline.Token) == 7, "Repeat preserves catalogue");
+                    Require(await db.Videos.CountAsync(deadline.Token) == fixture.Videos.Length, "Repeat preserves catalogue");
                     Console.WriteLine("{\"repeat_refused\":true}");
                     break;
                 case "refuse-account":
