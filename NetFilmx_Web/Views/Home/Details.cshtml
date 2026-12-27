@@ -88,8 +88,7 @@
                                 @for (var index = 0; index < Model.Categories.Count; index++)
                                 {
                                     var category = Model.Categories[index];
-                                    if (index > 0) {<text>, </text>}
-                                    <span data-label-en="@category.GetLocalizedName("en")" data-label-pl="@category.GetLocalizedName("pl")">@category.GetLocalizedName(language)</span>
+                                    <span data-label-en="@category.GetLocalizedName("en")" data-label-pl="@category.GetLocalizedName("pl")">@category.GetLocalizedName(language)</span>@(index < Model.Categories.Count - 1 ? ", " : "")
                                 }
                             </dd>
                         </div>

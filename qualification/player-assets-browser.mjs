@@ -136,7 +136,9 @@ try {
         await page.getByRole('heading', {name: 'Spring', exact: true}).waitFor();
         const filmInfo = page.locator('.nfx-film-info');
         await filmInfo.getByText('Andy Goralczyk', {exact: true}).waitFor();
-        await filmInfo.getByText('Animacja', {exact: true}).waitFor();
+        const animation = filmInfo.getByText('Animacja', {exact: true});
+        await animation.waitFor();
+        assert.equal(await animation.locator('..').innerText(), 'Animacja, Fantasy');
         await page.locator('#menu-toggle').click();
         await page.getByRole('button', {name: 'EN', exact: true}).click();
         await filmInfo.getByText('Animation', {exact: true}).waitFor();
