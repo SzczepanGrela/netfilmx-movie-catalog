@@ -73,7 +73,7 @@ public class RetainedMediaCreditsTests
         Assert.EndsWith("caminandes_gran_dillama.mp4.zip", gran.SourceUrl);
         Assert.Contains("www.caminandes.org", gran.Creator);
         Assert.All(gran.Artwork, art => Assert.Equal("CC BY 3.0", art.License));
-        Assert.Equal(13, RetainedMediaCredits.All.Sum(c => c.Artwork.Length));
+        Assert.Equal(17, RetainedMediaCredits.All.Sum(c => c.Artwork.Length));
         Assert.Equal(CataloguePlan.Load().Videos.Select(v => v.Slug), RetainedMediaCredits.All.Select(c => c.Slug));
     }
 }

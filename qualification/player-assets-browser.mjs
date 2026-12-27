@@ -87,7 +87,11 @@ try {
         assert.equal(await hero.getByRole('link', {name: 'Play'}).getAttribute('href'), '/Home/Watch/2');
         const detailsLink = hero.getByRole('link', {name: 'Film details'});
         assert.equal(await detailsLink.getAttribute('href'), '/Home/Details/2');
-        assert.equal(await page.locator('.nfx-film-grid .nfx-film-card').count(), 7);
+        const filmGrid = page.locator('.nfx-film-grid');
+        assert.equal(await filmGrid.locator('.nfx-film-card').count(), 9);
+        for (const title of ['Spring', 'Coffee Run']) {
+            await filmGrid.getByText(title, {exact: true}).waitFor();
+        }
         const firstRowTitles = page.locator('.nfx-film-card-title');
         for (const title of (await firstRowTitles.all()).slice(0, 5)) {
             const box = await title.boundingBox();
@@ -128,8 +132,18 @@ try {
         assert.equal(await page.locator('.nfx-watch-summary .media-credit-details').getAttribute('href'), '/Home/Credits#credit-tears-of-steel');
         assert.ok(await fitsViewport(), 'The Watch page overflows at 320 px');
 
+        await page.goto(origin.origin + '/Home/Details/8');
+        await page.getByRole('heading', {name: 'Spring', exact: true}).waitFor();
+        const filmInfo = page.locator('.nfx-film-info');
+        await filmInfo.getByText('Andy Goralczyk', {exact: true}).waitFor();
+        await filmInfo.getByText('Animacja', {exact: true}).waitFor();
+        await page.locator('#menu-toggle').click();
+        await page.getByRole('button', {name: 'EN', exact: true}).click();
+        await filmInfo.getByText('Animation', {exact: true}).waitFor();
+
         entry.narrowDetailsAndKeyboardNavigation = true;
         entry.catalogueAndDetailsResponsive = true;
+        entry.newTitlesAndLocalizedCategories = true;
         assert.deepEqual(entry.assetFailures, []);
         assert.deepEqual(entry.pageErrors, []);
         entry.passed = true;

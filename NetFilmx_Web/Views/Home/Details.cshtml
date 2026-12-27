@@ -6,6 +6,13 @@
     var video = Model.Video;
     var filmCredit = RetainedMediaCredits.Find(video, Configuration["CloudflareR2:PublicUrl"]);
     var canWatch = FilmPresentation.CanWatch(video);
+    var language = Context.Request.Cookies["nfx_lang"];
+    var duration = video.DurationMinutes switch
+    {
+        >= 60 and var minutes => $"{minutes / 60}h {minutes % 60} min",
+        > 0 and var minutes => $"{minutes} min",
+        _ => ""
+    };
 }
 
 <div class="nfx-cinema">
@@ -14,7 +21,7 @@
             <h1 id="film-title">@video.Title</h1>
             <ul class="nfx-film-meta nfx-film-facts">
                 @if (video.ReleaseYear is { } year) { <li>@year</li> }
-                @if (video.DurationMinutes is > 0) { <li>@video.DurationMinutes min</li> }
+                @if (duration.Length > 0) { <li>@duration</li> }
                 @if (!string.IsNullOrWhiteSpace(video.QualityBadge)) { <li>@video.QualityBadge</li> }
                 @if (!string.IsNullOrWhiteSpace(video.AgeRating)) { <li>@video.AgeRating</li> }
             </ul>
@@ -75,7 +82,17 @@
                     }
                     @if (Model.Categories.Count > 0)
                     {
-                        <div><dt data-i18n="t_kategorie">Categories:</dt><dd>@string.Join(", ", Model.Categories.Select(category => category.Name))</dd></div>
+                        <div>
+                            <dt data-i18n="t_kategorie">Categories:</dt>
+                            <dd>
+                                @for (var index = 0; index < Model.Categories.Count; index++)
+                                {
+                                    var category = Model.Categories[index];
+                                    if (index > 0) {<text>, </text>}
+                                    <span data-label-en="@category.GetLocalizedName("en")" data-label-pl="@category.GetLocalizedName("pl")">@category.GetLocalizedName(language)</span>
+                                }
+                            </dd>
+                        </div>
                     }
                 </dl>
             }

@@ -87,9 +87,9 @@ def main():
             raise recovery.Failure("Repeat import changed catalogue")
         h.result["repeatRefusedWithoutChanges"] = True
         h.result["emptyHistory"] = json.loads(h.cli(h.tools, runtime, "counts").stdout)
-        if h.result["emptyHistory"] != dict(videos=7, series=1, episode_links=3, users=0, sessions=0, comments=0, likes=0, purchases=0, upload_intents=0):
+        if h.result["emptyHistory"] != dict(videos=h.result["embeddedPlan"]["videos"], series=1, episode_links=3, users=0, sessions=0, comments=0, likes=0, purchases=0, upload_intents=0):
             raise recovery.Failure("Fresh import introduced accounts/history/upload intents")
-        h.phase("Real CLI migration/import: 7 films, 1 series, 3 links, 10 mapped subtitles; repeat refused")
+        h.phase("Real CLI migration/import preserves the catalogue, series and subtitle mappings; repeat refused")
 
         tls = out / "tls"; tls.mkdir(mode=0o700)
         h.command("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=NetFilmx local qualification CA",

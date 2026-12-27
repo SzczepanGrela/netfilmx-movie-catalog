@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using NetFilmx_Storage.Context;
+using NetFilmx_Storage.Repositories;
+using NetFilmx_Service.Dtos.Category;
+using NetFilmx_Service.Mappings;
 using NetFilmx_Storage.Entities;
 using Npgsql;
 using NetFilmx_Storage.PostgreSql.Catalogue;
@@ -313,8 +316,18 @@ public sealed class PostgreSqlMigrationTests : IAsyncLifetime
         var plan = CataloguePlan.Load();
         await CatalogueImporter.ImportAsync(db, plan, "https://media.example.test");
         db.ChangeTracker.Clear();
-        Assert.Equal(7, await db.Videos.CountAsync());
+        Assert.Equal(plan.Videos.Length, await db.Videos.CountAsync());
         Assert.Equal(10, await db.VideoSubtitles.CountAsync());
+        Assert.Equal(4, await db.Categories.CountAsync());
+        Assert.Equal(8, await db.CategoryTranslations.CountAsync());
+        Assert.Equal(3, await db.Videos.CountAsync(video => video.Cast != null));
+        var films = await db.Videos.Include(video => video.Categories).ToListAsync();
+        Assert.All(films, video =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(video.Director));
+            Assert.True(video.DurationMinutes > 0);
+            Assert.NotEmpty(video.Categories);
+        });
         await using (var reopened=OpenContext())
         {
             var sintel=await reopened.Videos.Include(v=>v.Subtitles).SingleAsync(v=>v.Title=="Sintel");
@@ -346,6 +359,95 @@ public sealed class PostgreSqlMigrationTests : IAsyncLifetime
     }
 
     [PostgreSqlFact]
+    public async Task CatalogueMetadata_PreviewsAndFillsMissingValuesWithoutOverwritingExistingData()
+    {
+        const string origin = "https://media.example.test";
+        await using var db = OpenContext();
+        await db.Database.MigrateAsync();
+        var plan = CataloguePlan.Load();
+        foreach (var item in plan.Videos)
+            db.Videos.Add(new Video(item.Title, item.Description, item.Price,
+                $"{origin}/{item.PlaybackObjectKey}", $"{origin}/{item.PosterObjectKey}"));
+        var sintel = db.Videos.Local.Single(video => video.Title == "Sintel");
+        sintel.Director = "Existing director credit";
+        var animation = new Category("Animacja", null);
+        animation.Translations.Add(new CategoryTranslation(0, "pl", "Animacja"));
+        sintel.Categories.Add(animation);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var preview = await CatalogueMetadata.UpdateAsync(db, plan, origin, apply: false);
+        Assert.Equal(plan.Videos.Length, preview.Films.Count);
+        Assert.Equal(3, preview.NewCategories);
+        Assert.Equal(7, preview.NewTranslations);
+        Assert.Equal(1, await db.Categories.CountAsync());
+        Assert.Equal(1, await db.Videos.CountAsync(video => video.Director != null));
+
+        var applied = await CatalogueMetadata.UpdateAsync(db, plan, origin, apply: true);
+        Assert.Equal(preview.NewCategories, applied.NewCategories);
+        db.ChangeTracker.Clear();
+        var stored = await db.Videos.Include(video => video.Categories).ThenInclude(category => category.Translations)
+            .SingleAsync(video => video.Title == "Sintel");
+        Assert.Equal("Existing director credit", stored.Director);
+        Assert.Equal("Halina Reijn, Thom Hoffman", stored.Cast);
+        Assert.Equal(15, stored.DurationMinutes);
+        Assert.Equal(2, stored.Categories.Count);
+        Assert.Contains(stored.Categories, category => category.GetLocalizedName("en") == "Animation" &&
+            category.GetLocalizedName("pl") == "Animacja");
+        Assert.Equal(4, await db.Categories.CountAsync());
+        Assert.Equal(8, await db.CategoryTranslations.CountAsync());
+        db.ChangeTracker.Clear();
+        var linked = await new CategoryRepository(db).GetCategoriesByVideoIdAsync(stored.Id);
+        var mapped = new CatalogueMapper().MapList<CategoryListDto>(linked);
+        Assert.Contains(mapped, category => category.GetLocalizedName("en") == "Animation" &&
+            category.GetLocalizedName("pl") == "Animacja");
+
+        var repeated = await CatalogueMetadata.UpdateAsync(db, plan, origin, apply: true);
+        Assert.Equal(0, repeated.NewCategories);
+        Assert.Equal(0, repeated.NewTranslations);
+        Assert.All(repeated.Films, film =>
+        {
+            Assert.Null(film.Director);
+            Assert.Null(film.Cast);
+            Assert.Null(film.DurationMinutes);
+            Assert.Empty(film.Categories);
+        });
+    }
+
+    [PostgreSqlFact]
+    public async Task CatalogueMetadata_RejectsMissingOrAmbiguousPlaybackAndRollsBackOnWriteFailure()
+    {
+        const string origin = "https://media.example.test";
+        await using var db = OpenContext();
+        await db.Database.MigrateAsync();
+        var plan = CataloguePlan.Load();
+        foreach (var item in plan.Videos.Skip(1))
+            db.Videos.Add(new Video(item.Title, item.Description, item.Price,
+                $"{origin}/{item.PlaybackObjectKey}", $"{origin}/{item.PosterObjectKey}"));
+        await db.SaveChangesAsync();
+        await Assert.ThrowsAsync<CatalogueImportException>(() => CatalogueMetadata.UpdateAsync(db, plan, origin, apply: true));
+
+        var first = plan.Videos[0];
+        var firstUrl = $"{origin}/{first.PlaybackObjectKey}";
+        db.Videos.Add(new Video(first.Title, first.Description, first.Price, firstUrl, $"{origin}/{first.PosterObjectKey}"));
+        var duplicate = new Video("Duplicate", "Test", 0, firstUrl, "/other.jpg");
+        db.Videos.Add(duplicate);
+        await db.SaveChangesAsync();
+        await Assert.ThrowsAsync<CatalogueImportException>(() => CatalogueMetadata.UpdateAsync(db, plan, origin, apply: true));
+        db.Videos.Remove(duplicate);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        await db.Database.ExecuteSqlRawAsync("""
+            ALTER TABLE "Videos" ADD CONSTRAINT test_metadata_failure CHECK ("Director" IS NULL OR "Title" <> 'Charge')
+            """);
+        await Assert.ThrowsAsync<DbUpdateException>(() => CatalogueMetadata.UpdateAsync(db, plan, origin, apply: true));
+        db.ChangeTracker.Clear();
+        Assert.False(await db.Categories.AnyAsync());
+        Assert.False(await db.Videos.AnyAsync(video => video.Director != null || video.Categories.Any()));
+    }
+
+    [PostgreSqlFact]
     public async Task CatalogueImport_RefusesUnpreparedMediaAndExistingAccounts()
     {
         await using var db = OpenContext();
@@ -361,6 +463,39 @@ public sealed class PostgreSqlMigrationTests : IAsyncLifetime
         Assert.Equal("retained-user", (await db.Users.SingleAsync()).Username);
         Assert.False(await db.Videos.AnyAsync());
         Assert.False(await db.Series.AnyAsync());
+    }
+
+    [PostgreSqlFact]
+    public async Task CatalogueAdd_AddsReviewedFilmsToExistingCatalogueAndRollsBackConflicts()
+    {
+        const string origin = "https://media.example.test";
+        await using var db = OpenContext();
+        await db.Database.MigrateAsync();
+        var plan = CataloguePlan.Load();
+        string[] selected = ["spring", "coffee-run"];
+        var previousFilms = plan.Videos.Where(item => !selected.Contains(item.Slug)).ToArray();
+        foreach (var item in previousFilms)
+            db.Videos.Add(new Video(item.Title, item.Description, item.Price,
+                $"{origin}/{item.PlaybackObjectKey}", $"{origin}/{item.PosterObjectKey}"));
+        var conflicting = new Video("Coffee Run", "Different copy", 0, "/other.mp4", "/other.jpg");
+        db.Videos.Add(conflicting);
+        await db.SaveChangesAsync();
+        var previousIds = await db.Videos.Where(video => video.Id != conflicting.Id).Select(video => video.Id).ToArrayAsync();
+        await Assert.ThrowsAsync<CatalogueImportException>(() => CatalogueImporter.AddFilmsAsync(db, plan, origin, selected));
+        db.ChangeTracker.Clear();
+        Assert.False(await db.Videos.AnyAsync(video => video.Title == "Spring"));
+        db.Videos.Remove(await db.Videos.SingleAsync(video => video.Id == conflicting.Id));
+        await db.SaveChangesAsync();
+
+        Assert.Equal(2, await CatalogueImporter.AddFilmsAsync(db, plan, origin, selected));
+        Assert.Equal(0, await CatalogueImporter.AddFilmsAsync(db, plan, origin, selected));
+        db.ChangeTracker.Clear();
+        Assert.Equal(plan.Videos.Length, await db.Videos.CountAsync());
+        Assert.False(await db.Videos.AnyAsync(video => previousIds.Contains(video.Id) && video.Director != null));
+        var spring = await db.Videos.Include(video => video.Categories).SingleAsync(video => video.Title == "Spring");
+        Assert.Equal("Andy Goralczyk", spring.Director);
+        Assert.Equal(8, spring.DurationMinutes);
+        Assert.Equal(2, spring.Categories.Count);
     }
 
     private static CataloguePlan ReadyTestCatalogue()

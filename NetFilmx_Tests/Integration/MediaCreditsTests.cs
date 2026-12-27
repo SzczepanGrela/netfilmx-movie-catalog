@@ -13,9 +13,11 @@ public class MediaCreditsTests
         var response = await client.GetAsync("/Home/Credits");
         response.EnsureSuccessStatusCode();
         var html = await response.Content.ReadAsStringAsync();
-        Assert.Equal(7, Regex.Matches(html, "<section class=\"media-credit\"").Count);
-        Assert.Equal(13, Regex.Matches(html, "<h4 data-i18n=\"t_credit_(poster|backdrop)\"").Count);
-        Assert.Equal(2, Regex.Matches(html, "Music: Torin Borrowdale").Count);
+        Assert.Equal(9, Regex.Matches(html, "<section class=\"media-credit\"").Count);
+        Assert.Equal(17, Regex.Matches(html, "<h4 data-i18n=\"t_credit_(poster|backdrop)\"").Count);
+        Assert.Equal(3, Regex.Matches(html, "Music: Torin Borrowdale").Count);
+        Assert.Contains("https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm", html);
+        Assert.Contains("https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm", html);
         Assert.Contains("Sound design: Sander Houtman", html);
         Assert.Contains("caminandes_gran_dillama.mp4.zip", html);
         Assert.Contains("www.caminandes.org", html);

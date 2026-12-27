@@ -10,14 +10,25 @@ class PlaybackAllowlistTests(unittest.TestCase):
         data=json.loads((ROOT/'media-worker/catalogue.json').read_text())
         version=data.pop('version')
         self.assertEqual(version,hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest())
-        self.assertEqual(data['manifestSha256'],hashlib.sha256((ROOT/'NetFilmx_Storage.PostgreSql/Catalogue/retained-media.json').read_bytes()).hexdigest())
-        self.assertEqual(len(data['films']),7)
-        protected={k:o for k,o in data['objects'].items() if o['film'] is not None}
-        self.assertEqual(len(protected),1398)
-        self.assertEqual(sum(o['size'] for o in protected.values()),1083549423)
-        self.assertEqual(sum(o['film'] is None for o in data['objects'].values()),13)
+        manifest_bytes = (ROOT / 'NetFilmx_Storage.PostgreSql/Catalogue/retained-media.json').read_bytes()
+        self.assertEqual(data['manifestSha256'], hashlib.sha256(manifest_bytes).hexdigest())
+        videos = {video['slug']: video for video in json.loads(manifest_bytes)['videos']}
+        self.assertEqual(set(data['films']), set(videos))
+        protected = {key: obj for key, obj in data['objects'].items() if obj['film'] is not None}
+        expected_additions = {'spring': (238, 237893642), 'coffee-run': (97, 96123876)}
+        previous_objects = [obj for obj in protected.values() if obj['film'] not in expected_additions]
+        self.assertEqual(len(previous_objects), 1398)
+        self.assertEqual(sum(obj['size'] for obj in previous_objects), 1083549423)
+        for slug, (count, size) in expected_additions.items():
+            objects = [obj for obj in protected.values() if obj['film'] == slug]
+            self.assertEqual((len(objects), sum(obj['size'] for obj in objects)), (count, size))
+        expected_artwork = {video[field] for video in videos.values()
+                            for field in ('posterObjectKey', 'backdropObjectKey') if video.get(field)}
+        self.assertEqual({key for key, obj in data['objects'].items() if obj['film'] is None}, expected_artwork)
         self.assertEqual(sum(len(f['subtitles']) for f in data['films'].values()),10)
         for slug,film in data['films'].items():
+            self.assertEqual(film['master'], videos[slug]['playbackObjectKey'])
+            self.assertEqual(film['subtitles'], videos[slug].get('subtitles', []))
             self.assertEqual(protected[film['master']]['film'],slug)
             self.assertEqual(protected[film['master']]['mime'],'application/vnd.apple.mpegurl')
             for track in film['subtitles']:
