@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using NetFilmx_Storage.PostgreSql.Catalogue;
 using FluentAssertions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -31,7 +33,11 @@ namespace NetFilmx_Tests.Unit.Controllers
             _mediatorMock = new Mock<IMediator>();
             _userRepoMock = new Mock<IUserRepository>();
             _searchEngineMock = new Mock<NetFilmx_Service.Search.ISearchEngine>();
-            _controller = new HomeController(_mediatorMock.Object, _userRepoMock.Object, _searchEngineMock.Object);
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["CloudflareR2:PublicUrl"] = "https://media.example.test"
+            }).Build();
+            _controller = new HomeController(_mediatorMock.Object, _userRepoMock.Object, _searchEngineMock.Object, configuration);
         }
 
         [Fact]
@@ -63,6 +69,49 @@ namespace NetFilmx_Tests.Unit.Controllers
             model.FeaturedVideo.Should().NotBeNull();
             model.FeaturedVideo!.Title.Should().Be("Big Buck Bunny");
             model.AllSeries.Should().HaveCount(1);
+        }
+
+        [Fact]
+        public async Task Index_FeaturesRetainedFilmByIdentityAndSkipsUnavailableFallbacks()
+        {
+            const string origin = "https://media.example.test/";
+            var retained = CataloguePlan.Load().Videos.Single(video => video.Slug == "tears-of-steel");
+            var unavailable = new VideoCardDto { Id = 1, Title = "Pending", VideoUrl = "PROCESSING", BackdropUrl = "/pending.jpg" };
+            var otherFilm = new VideoCardDto { Id = 2, Title = "Tears of Steel", VideoUrl = origin + "other-film.m3u8", BackdropUrl = "/other.jpg" };
+            var featured = new VideoCardDto
+            {
+                Id = 17, Title = "Translated title", VideoUrl = origin + retained.PlaybackObjectKey,
+                ThumbnailUrl = origin + retained.PosterObjectKey, BackdropUrl = origin + retained.BackdropObjectKey
+            };
+            _mediatorMock.SetupSequence(m => m.Send(It.IsAny<GetAllVideosQuery<VideoCardDto>>(), default))
+                .ReturnsAsync(QResult<List<VideoCardDto>>.Ok([otherFilm, featured, unavailable]))
+                .ReturnsAsync(QResult<List<VideoCardDto>>.Ok([unavailable, otherFilm]));
+            _mediatorMock.Setup(m => m.Send(It.IsAny<GetAllSeriesQuery<SeriesCardDto>>(), default))
+                .ReturnsAsync(QResult<List<SeriesCardDto>>.Ok([]));
+
+            var catalogue = ((ViewResult)await _controller.Index()).Model.Should().BeOfType<HomePageViewModel>().Subject;
+            catalogue.FeaturedVideo.Should().BeSameAs(featured);
+            catalogue.FeaturedCredit!.Slug.Should().Be("tears-of-steel");
+            var fallback = ((ViewResult)await _controller.Index()).Model.Should().BeOfType<HomePageViewModel>().Subject;
+            fallback.FeaturedVideo.Should().BeSameAs(otherFilm);
+            fallback.FeaturedCredit.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task Index_DistinguishesAnUnavailableCatalogueFromAnEmptyOne()
+        {
+            _mediatorMock.SetupSequence(m => m.Send(It.IsAny<GetAllVideosQuery<VideoCardDto>>(), default))
+                .ReturnsAsync(QResult<List<VideoCardDto>>.Fail("test failure"))
+                .ReturnsAsync(QResult<List<VideoCardDto>>.Ok([]));
+            _mediatorMock.Setup(m => m.Send(It.IsAny<GetAllSeriesQuery<SeriesCardDto>>(), default))
+                .ReturnsAsync(QResult<List<SeriesCardDto>>.Ok([]));
+
+            var failure = ((ViewResult)await _controller.Index()).Model.Should().BeOfType<HomePageViewModel>().Subject;
+            failure.FilmCatalogueUnavailable.Should().BeTrue();
+            failure.FeaturedVideo.Should().BeNull();
+            var empty = ((ViewResult)await _controller.Index()).Model.Should().BeOfType<HomePageViewModel>().Subject;
+            empty.FilmCatalogueUnavailable.Should().BeFalse();
+            empty.AllVideos.Should().BeEmpty();
         }
 
         [Fact]

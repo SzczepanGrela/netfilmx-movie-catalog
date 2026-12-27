@@ -69,7 +69,11 @@ if (gate && player) {
         if (!visible && document.activeElement === playButton) player.focus({preventScroll: true});
     }
     for (const event of ['play', 'pause', 'ended']) player.addEventListener(event, updatePlayButton);
-    player.addEventListener('playing', () => { hasPlayed = true; updatePlayButton(); });
+    player.addEventListener('playing', () => {
+        hasPlayed = true;
+        gate.dataset.hasPlayed = 'true';
+        updatePlayButton();
+    });
     function show(stage, key, fallback) {
         gate.dataset.stage = stage;
         panel.style.display = 'flex';
