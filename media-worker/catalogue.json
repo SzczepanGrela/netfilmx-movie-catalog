@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "manifestSha256": "f67bae5c413171ed9d74bf5334f875d0e362302fa4b935ca4dd66a2098e3963b",
-  "publicationRecordSha256": "22ca22697a1dfd9bdd58f1f08907085fd820760899d7139f9b1c8d1df85e458a",
+  "manifestSha256": "73d2c0372de93229f7394f5cc69f632c96de5b5bd761e0da6832b1d447d1beac",
+  "publicationRecordSha256": "209b53433a3cb4b43625effba0ed7755ed1301ab2b3a5dbed4f69f7463fc3da2",
   "films": {
     "sintel": {
       "title": "Sintel",
@@ -12,70 +12,70 @@
           "language": "de",
           "label": "Deutsch",
           "position": 0,
-          "objectKey": "subtitles/sintel/de/6f5215565b1664375bae67344fb2ddac2ba80740393b29b37488afc9a16eecd4.vtt"
+          "objectKey": "subtitles/sintel/de/113a10c84eeb4171aa20a1021bec942e2a00c6953b0856d65ae9231d159f363c.vtt"
         },
         {
           "trackKey": "stream-3",
           "language": "en",
           "label": "English",
           "position": 1,
-          "objectKey": "subtitles/sintel/en/76eb696b2eccd9df9d3342248fb5c262da151138e052876c37fb3fb7ddb3cebd.vtt"
+          "objectKey": "subtitles/sintel/en/4c2e37053571c79590f0cec9d1ce3accf129b813f4bcd0348beac550526a7584.vtt"
         },
         {
           "trackKey": "stream-4",
           "language": "es",
           "label": "Español",
           "position": 2,
-          "objectKey": "subtitles/sintel/es/79ca2cfb0d0e25a1a0de7cab7015b07ab8dd0d25adc8887415df42c8e065c8a2.vtt"
+          "objectKey": "subtitles/sintel/es/2a4b17e16e29ddb0d8058b3d1194e355f472d145bcf6b26040f26997ca6d1cf1.vtt"
         },
         {
           "trackKey": "stream-5",
           "language": "fr",
           "label": "Français",
           "position": 3,
-          "objectKey": "subtitles/sintel/fr/0ead8922c60c8e846cab71c24b5313d87acf0f198658a7e418108620c6116705.vtt"
+          "objectKey": "subtitles/sintel/fr/ded0034ef6e6c828a8fa89c44a3f6700ec5de4f316358dd7b84034ccd174358f.vtt"
         },
         {
           "trackKey": "stream-6",
           "language": "it",
           "label": "Italiano",
           "position": 4,
-          "objectKey": "subtitles/sintel/it/5164cae5ccdbf4c03fbe5aea2fc5ba2eb69400c852a52d715b6772956d3dfedb.vtt"
+          "objectKey": "subtitles/sintel/it/59c595d2e3fffc2828861e64132927285692efb877d27fd62168d758f650d735.vtt"
         },
         {
           "trackKey": "stream-7",
           "language": "nl",
           "label": "Nederlands",
           "position": 5,
-          "objectKey": "subtitles/sintel/nl/63377a58b35fed83ebc21308d3994e7f2cec99ef083b6ea7563963a509475591.vtt"
+          "objectKey": "subtitles/sintel/nl/c7b34f5d58803ebb2a7100084f83ab808d66eaeecfe4b935bb523ee5feb9285b.vtt"
         },
         {
           "trackKey": "stream-8",
           "language": "pl",
           "label": "Polski",
           "position": 6,
-          "objectKey": "subtitles/sintel/pl/97d49542f04b3d8d95e4da845a568ef01b23768b057953a125a173d9156b48ad.vtt"
+          "objectKey": "subtitles/sintel/pl/a8fe517b820b307b3873113df599a2b8502be073ce1c92f74cc4b8cee0f3e66f.vtt"
         },
         {
           "trackKey": "stream-9",
           "language": "pt",
           "label": "Português",
           "position": 7,
-          "objectKey": "subtitles/sintel/pt/fc41165e6883e938fc8492013fab76cae071ccbc1f64fcdd06f034903c84f6e6.vtt"
+          "objectKey": "subtitles/sintel/pt/12404e0fdb2f4148beaa0e4636ea000ef3e4218246cdf86953cbe993a133dee3.vtt"
         },
         {
           "trackKey": "stream-10",
           "language": "ru",
           "label": "Русский",
           "position": 8,
-          "objectKey": "subtitles/sintel/ru/83d06c5f7f2955bf35ded8eb28deff4e3169b68ea11006ad37bc8221afda6144.vtt"
+          "objectKey": "subtitles/sintel/ru/314a05a5e75db15837f05bff52be6f2f83bdc54f4169f81eee70983c7857649c.vtt"
         },
         {
           "trackKey": "stream-11",
           "language": "vi",
           "label": "Tiếng Việt",
           "position": 9,
-          "objectKey": "subtitles/sintel/vi/982ab48512df1fcd4e42c3f28b3e461295231a84764fd7201f5c72694ef09b61.vtt"
+          "objectKey": "subtitles/sintel/vi/44ec16e9819dbc676a5fce03d7d2e3a78993be687b8b8d393114c8f911700b3b.vtt"
         }
       ]
     },
@@ -189,65 +189,65 @@
       "film": null,
       "mime": "image/png"
     },
-    "subtitles/sintel/de/6f5215565b1664375bae67344fb2ddac2ba80740393b29b37488afc9a16eecd4.vtt": {
+    "subtitles/sintel/de/113a10c84eeb4171aa20a1021bec942e2a00c6953b0856d65ae9231d159f363c.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1433,
-      "sha256": "6f5215565b1664375bae67344fb2ddac2ba80740393b29b37488afc9a16eecd4"
+      "size": 1666,
+      "sha256": "113a10c84eeb4171aa20a1021bec942e2a00c6953b0856d65ae9231d159f363c"
     },
-    "subtitles/sintel/en/76eb696b2eccd9df9d3342248fb5c262da151138e052876c37fb3fb7ddb3cebd.vtt": {
+    "subtitles/sintel/en/4c2e37053571c79590f0cec9d1ce3accf129b813f4bcd0348beac550526a7584.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1295,
-      "sha256": "76eb696b2eccd9df9d3342248fb5c262da151138e052876c37fb3fb7ddb3cebd"
+      "size": 1528,
+      "sha256": "4c2e37053571c79590f0cec9d1ce3accf129b813f4bcd0348beac550526a7584"
     },
-    "subtitles/sintel/es/79ca2cfb0d0e25a1a0de7cab7015b07ab8dd0d25adc8887415df42c8e065c8a2.vtt": {
+    "subtitles/sintel/es/2a4b17e16e29ddb0d8058b3d1194e355f472d145bcf6b26040f26997ca6d1cf1.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1335,
-      "sha256": "79ca2cfb0d0e25a1a0de7cab7015b07ab8dd0d25adc8887415df42c8e065c8a2"
+      "size": 1568,
+      "sha256": "2a4b17e16e29ddb0d8058b3d1194e355f472d145bcf6b26040f26997ca6d1cf1"
     },
-    "subtitles/sintel/fr/0ead8922c60c8e846cab71c24b5313d87acf0f198658a7e418108620c6116705.vtt": {
+    "subtitles/sintel/fr/ded0034ef6e6c828a8fa89c44a3f6700ec5de4f316358dd7b84034ccd174358f.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1396,
-      "sha256": "0ead8922c60c8e846cab71c24b5313d87acf0f198658a7e418108620c6116705"
+      "size": 1629,
+      "sha256": "ded0034ef6e6c828a8fa89c44a3f6700ec5de4f316358dd7b84034ccd174358f"
     },
-    "subtitles/sintel/it/5164cae5ccdbf4c03fbe5aea2fc5ba2eb69400c852a52d715b6772956d3dfedb.vtt": {
+    "subtitles/sintel/it/59c595d2e3fffc2828861e64132927285692efb877d27fd62168d758f650d735.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1328,
-      "sha256": "5164cae5ccdbf4c03fbe5aea2fc5ba2eb69400c852a52d715b6772956d3dfedb"
+      "size": 1561,
+      "sha256": "59c595d2e3fffc2828861e64132927285692efb877d27fd62168d758f650d735"
     },
-    "subtitles/sintel/nl/63377a58b35fed83ebc21308d3994e7f2cec99ef083b6ea7563963a509475591.vtt": {
+    "subtitles/sintel/nl/c7b34f5d58803ebb2a7100084f83ab808d66eaeecfe4b935bb523ee5feb9285b.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1318,
-      "sha256": "63377a58b35fed83ebc21308d3994e7f2cec99ef083b6ea7563963a509475591"
+      "size": 1551,
+      "sha256": "c7b34f5d58803ebb2a7100084f83ab808d66eaeecfe4b935bb523ee5feb9285b"
     },
-    "subtitles/sintel/pl/97d49542f04b3d8d95e4da845a568ef01b23768b057953a125a173d9156b48ad.vtt": {
+    "subtitles/sintel/pl/a8fe517b820b307b3873113df599a2b8502be073ce1c92f74cc4b8cee0f3e66f.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1316,
-      "sha256": "97d49542f04b3d8d95e4da845a568ef01b23768b057953a125a173d9156b48ad"
+      "size": 1549,
+      "sha256": "a8fe517b820b307b3873113df599a2b8502be073ce1c92f74cc4b8cee0f3e66f"
     },
-    "subtitles/sintel/pt/fc41165e6883e938fc8492013fab76cae071ccbc1f64fcdd06f034903c84f6e6.vtt": {
+    "subtitles/sintel/pt/12404e0fdb2f4148beaa0e4636ea000ef3e4218246cdf86953cbe993a133dee3.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1354,
-      "sha256": "fc41165e6883e938fc8492013fab76cae071ccbc1f64fcdd06f034903c84f6e6"
+      "size": 1587,
+      "sha256": "12404e0fdb2f4148beaa0e4636ea000ef3e4218246cdf86953cbe993a133dee3"
     },
-    "subtitles/sintel/ru/83d06c5f7f2955bf35ded8eb28deff4e3169b68ea11006ad37bc8221afda6144.vtt": {
+    "subtitles/sintel/ru/314a05a5e75db15837f05bff52be6f2f83bdc54f4169f81eee70983c7857649c.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1797,
-      "sha256": "83d06c5f7f2955bf35ded8eb28deff4e3169b68ea11006ad37bc8221afda6144"
+      "size": 2030,
+      "sha256": "314a05a5e75db15837f05bff52be6f2f83bdc54f4169f81eee70983c7857649c"
     },
-    "subtitles/sintel/vi/982ab48512df1fcd4e42c3f28b3e461295231a84764fd7201f5c72694ef09b61.vtt": {
+    "subtitles/sintel/vi/44ec16e9819dbc676a5fce03d7d2e3a78993be687b8b8d393114c8f911700b3b.vtt": {
       "film": "sintel",
       "mime": "text/vtt; charset=utf-8",
-      "size": 1572,
-      "sha256": "982ab48512df1fcd4e42c3f28b3e461295231a84764fd7201f5c72694ef09b61"
+      "size": 1805,
+      "sha256": "44ec16e9819dbc676a5fce03d7d2e3a78993be687b8b8d393114c8f911700b3b"
     },
     "videos/hls/caminandes-gran-dillama/2ee87cba7a7e28951b0950057bba13e62b00a69912f6f1deb382771a631b91c0/master.m3u8": {
       "film": "caminandes-gran-dillama",
@@ -10588,5 +10588,5 @@
       "sha256": "ed2db8526b038310329ebad035eac6a279f15b02c23cc6e31bcf7ddd84258eaa"
     }
   },
-  "version": "b6d2e4188dc57e9b767dab9362ca8a77e8c12e0c6954e97c6a707b57794a19ba"
+  "version": "2a4569b978fb7cb1aa5f91a81c1741cbf4bcd259d37dce74fb07489f532576e2"
 }

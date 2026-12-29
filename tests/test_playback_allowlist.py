@@ -18,7 +18,7 @@ class PlaybackAllowlistTests(unittest.TestCase):
         expected_additions = {'spring': (238, 237893642), 'coffee-run': (97, 96123876)}
         previous_objects = [obj for obj in protected.values() if obj['film'] not in expected_additions]
         self.assertEqual(len(previous_objects), 1398)
-        self.assertEqual(sum(obj['size'] for obj in previous_objects), 1083549423)
+        self.assertEqual(sum(obj['size'] for obj in previous_objects), 1083551753)
         for slug, (count, size) in expected_additions.items():
             objects = [obj for obj in protected.values() if obj['film'] == slug]
             self.assertEqual((len(objects), sum(obj['size'] for obj in objects)), (count, size))

@@ -26,7 +26,7 @@ public static class RetainedMediaCredits
     {
         new("sintel", "Sintel", "© Blender Foundation · Durian", "Director: Colin Levy. Music and sound: Jan Morgenstern.",
             "https://durian.blender.org/sharing/", "CC BY 3.0", By30,
-            Hls + " Original 5.1 audio downmixed to stereo. WebVTT sidecars preserve all ten original subtitle languages; availability follows reviewed catalogue publication.", null,
+            Hls + " Original 5.1 audio downmixed to stereo. WebVTT sidecars preserve all ten original subtitle languages. Selected cue times were adjusted to match dialogue.", null,
             [new("Poster", "© Blender Foundation · durian.blender.org. Concept and paint-over: David Revoy; character poses: Lee Salvemini; lighting/render: Pablo Vazquez.",
                 "https://durian.blender.org/news/movie-poster/", "CC BY 3.0", By30,
                 "Published poster retained unchanged; display sizing may resize it. Embedded logos have separate rights; no endorsement is implied.")]),
