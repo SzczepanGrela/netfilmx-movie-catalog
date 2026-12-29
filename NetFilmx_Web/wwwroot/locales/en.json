@@ -141,7 +141,7 @@
   "t_credit_poster": "Poster",
   "t_credit_backdrop": "Backdrop",
   "t_credit_sintel_production": "Director: Colin Levy. Music and sound: Jan Morgenstern.",
-  "t_credit_sintel_changes": "Adaptive HLS prepared from the retained original, with H.264 video at resolutions no larger than the source and stereo AAC from the first audio track. Complete film and closing credits preserved. Original retained. Original 5.1 audio downmixed to stereo. WebVTT sidecars preserve all ten original subtitle languages; availability follows reviewed catalogue publication.",
+  "t_credit_sintel_changes": "Adaptive HLS prepared from the retained original, with H.264 video at resolutions no larger than the source and stereo AAC from the first audio track. Complete film and closing credits preserved. Original retained. Original 5.1 audio downmixed to stereo. WebVTT sidecars preserve all ten original subtitle languages. Selected cue times were adjusted to match dialogue.",
   "t_credit_sintel_poster_creator": "© Blender Foundation · durian.blender.org. Concept and paint-over: David Revoy; character poses: Lee Salvemini; lighting/render: Pablo Vazquez.",
   "t_credit_sintel_poster_changes": "Published poster retained unchanged; display sizing may resize it. Embedded logos have separate rights; no endorsement is implied.",
   "t_credit_tears-of-steel_production": "Director: Ian Hubert. Music and sound: Joram Letwory.",
