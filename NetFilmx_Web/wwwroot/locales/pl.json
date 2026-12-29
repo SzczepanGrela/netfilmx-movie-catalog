@@ -141,7 +141,7 @@
   "t_credit_poster": "Plakat",
   "t_credit_backdrop": "Tło",
   "t_credit_sintel_production": "Reżyseria: Colin Levy. Muzyka i dźwięk: Jan Morgenstern.",
-  "t_credit_sintel_changes": "Z zachowanego oryginału przygotowano adaptacyjny strumień HLS: obraz H.264 w rozdzielczościach nieprzekraczających źródła i dźwięk stereo AAC z pierwszej ścieżki audio. Zachowano cały film, napisy końcowe i plik oryginalny. Oryginalny dźwięk 5.1 zmiksowano do stereo. Osobne pliki WebVTT zachowują wszystkie dziesięć oryginalnych języków napisów; ich dostępność zależy od zweryfikowanej publikacji katalogu.",
+  "t_credit_sintel_changes": "Z zachowanego oryginału przygotowano adaptacyjny strumień HLS: obraz H.264 w rozdzielczościach nieprzekraczających źródła i dźwięk stereo AAC z pierwszej ścieżki audio. Zachowano cały film, napisy końcowe i plik oryginalny. Oryginalny dźwięk 5.1 zmiksowano do stereo. Osobne pliki WebVTT zachowują wszystkie dziesięć oryginalnych języków napisów. Czasy wybranych kwestii dopasowano do dialogu.",
   "t_credit_sintel_poster_creator": "© Blender Foundation · durian.blender.org. Koncepcja i malarskie opracowanie: David Revoy; pozy postaci: Lee Salvemini; oświetlenie i rendering: Pablo Vazquez.",
   "t_credit_sintel_poster_changes": "Zachowano opublikowany plakat bez zmian; podczas wyświetlania może być skalowany. Umieszczone na nim logotypy podlegają odrębnym prawom; ich obecność nie oznacza poparcia dla serwisu.",
   "t_credit_tears-of-steel_production": "Reżyseria: Ian Hubert. Muzyka i dźwięk: Joram Letwory.",
