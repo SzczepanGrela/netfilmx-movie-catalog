@@ -15,6 +15,7 @@ from unittest.mock import patch, MagicMock
 
 from infra import coolify_release as release
 from infra import smokecheck
+from infra import verify_runner
 
 
 APPLICATION_UUID = "b" * 24
@@ -118,6 +119,63 @@ class FakeClient:
     def cancel_deployment(self, deployment_uuid: str) -> None:
         self.cancelled.append(deployment_uuid)
         self.deployment_statuses[deployment_uuid] = ["cancelled"]
+
+
+class TestProtectedWebDelivery(unittest.TestCase):
+    def test_scoped_read_only_allows_the_two_reviewed_omissions(self):
+        contract = sample_contract()
+        actual = contract | {"uuid": APPLICATION_UUID, "status": "running:healthy"}
+        for key in release.HOST_CHECKS:
+            del actual[key]
+        with self.assertRaisesRegex(release.ReleaseError, "health_check_command"):
+            release.verify_application(actual, contract, APPLICATION_UUID)
+        contract["operator_verified"] = sorted(release.HOST_CHECKS)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "contract.json"
+            path.write_text(json.dumps(contract))
+            release.verify_application(actual, release.load_contract(path), APPLICATION_UUID)
+            for change in ({"operator_verified": ["fqdn"]}, {"custom_docker_run_options": ""}):
+                path.write_text(json.dumps(contract | change))
+                with self.assertRaisesRegex(release.ReleaseError, "host verification"):
+                    release.load_contract(path)
+        for key in release.HOST_CHECKS:
+            with self.assertRaisesRegex(release.ReleaseError, key):
+                release.verify_application(actual | {key: None}, contract, APPLICATION_UUID)
+        del actual["fqdn"]
+        with self.assertRaisesRegex(release.ReleaseError, "fqdn"):
+            release.verify_application(actual, contract, APPLICATION_UUID)
+
+    @patch("infra.coolify_release.subprocess.run")
+    def test_web_release_requires_matching_objects_in_both_revisions(self, run):
+        run.return_value.stdout = "a" * 40
+        release.verify_web_compatibility(OLD_REVISION, NEW_REVISION)
+        self.assertEqual(run.call_count, 2 * len(release.COORDINATED_PATHS))
+        for path in release.COORDINATED_PATHS:
+            run.side_effect = lambda cmd, **kwargs: MagicMock(
+                stdout="b" if cmd[-1] == f"{NEW_REVISION}:{path}" else "a")
+            with self.assertRaisesRegex(release.ReleaseError, "Coordinated release"):
+                release.verify_web_compatibility(NEW_REVISION, OLD_REVISION)
+        run.side_effect = OSError()
+        with self.assertRaisesRegex(release.ReleaseError, "Cannot verify"):
+            release.verify_web_compatibility(OLD_REVISION, NEW_REVISION)
+
+    @patch("infra.coolify_release.check_public_release")
+    @patch("infra.verify_runner.urllib.request.build_opener")
+    def test_route_check_only_requests_private_health_then_public_smoke(self, build, smoke):
+        response = build.return_value.open.return_value.__enter__.return_value
+        response.status = 200
+        response.read.return_value = b"OK\n"
+        private, public = "http://internal.test/api/v1", "https://netfilmx.grela.dev"
+        verify_runner.verify(private, public, OLD_REVISION)
+        build.return_value.open.assert_called_once_with("http://internal.test/api/health", timeout=8)
+        smoke.assert_called_once_with(public, OLD_REVISION)
+        smoke.reset_mock()
+        response.read.return_value = b"<html>"
+        with self.assertRaises(release.ReleaseError):
+            verify_runner.verify(private, public, OLD_REVISION)
+        with self.assertRaises(release.ReleaseError):
+            verify_runner.verify(private, "http://other.test", OLD_REVISION)
+        smoke.assert_not_called()
 
 
 class TestCoolifyRelease(unittest.TestCase):

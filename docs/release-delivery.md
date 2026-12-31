@@ -1,4 +1,36 @@
-# Immutable image delivery candidate
+# Immutable web image delivery
+
+## Protected release procedure (2026-12-31)
+
+1. Use the **CI/CD** run on `main`. Save the exact digest and revision from
+   the publish summary or `release-<commit>/release.txt` artifact. Record the
+   currently serving pair as the recovery target. Keep both images in GHCR.
+2. Select **Deploy → Run workflow → main → verify** (default) with the
+   **currently serving** pair. Preflight checks both provenance and SPDX
+   attestations against the image revision, workflow and main ref. After
+   production review, the runner checks private health and the public
+   application without requesting the deployment token. This tests the route,
+   not the token or the right to deploy.
+3. Before accepting the contract, check the live web container, shared keys,
+   schema, backups, effective resource limits and readiness. For API versions
+   that redact commands, record the host checks for the exact command and
+   options. Only then include
+   `"operator_verified":["custom_docker_run_options","health_check_command"]`
+   alongside both expected values in the private contract. This covers only
+   omitted fields. Null or changed values still fail. Recheck on configuration
+   changes. Restrict the expiring CI credential to this web resource.
+4. With the contract accepted, select **deploy** with the active pair first.
+   Expect a no-op and smoke checks. Then explicitly approve the candidate,
+   observe overlap/readiness and run the same workflow with the saved pair to
+   rehearse rollback. Promote the qualified candidate again after inspection.
+   Check the job results. A skipped deployment does not count as acceptance.
+5. A changed Worker source, media catalogue, database catalogue or migrations
+   requires a coordinated release. Missing Git objects also stop the job before
+   any write. The comparison cannot prove all application-level compatibility.
+   Recheck these constraints for recovery too. Keep automatic promotion off
+   until the acceptance criteria below pass. Each promotion requires review.
+
+## Earlier milestones
 
 NAB26-1, 2026-10-26: the first public launch at main `a5a0d90` is accepted.
 The next candidate adds [anonymous protected playback and admin-only access](playback-protection.md).
@@ -63,8 +95,8 @@ host keys nor prune shared Docker resources. Credential retirement still
 requires a consumer inventory; deleting a script does not revoke credentials.
 
 Automatic promotion requires repository variables `PRODUCTION_DEPLOY_ENABLED`
-and `COOLIFY_RELEASE_CONTRACT_ACCEPTED` to equal `true`. Manual dispatch also
-requires the accepted-contract flag. Neither flag is configured by this patch.
+and `COOLIFY_RELEASE_CONTRACT_ACCEPTED` to equal `true`. Manual `deploy` also
+requires the accepted-contract flag. Manual `verify` does not use either flag.
 Only `main` may run preflight. Before enabling either entry point, configure
 and read back main protection requiring `Quality gate` and a `production`
 environment restricted to main with required operator review and no administrator
