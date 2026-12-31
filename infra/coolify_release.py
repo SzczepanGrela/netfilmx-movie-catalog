@@ -23,6 +23,16 @@ UUID_PATTERN = re.compile(r"^[a-z0-9]{20,32}$")
 ACTIVE_DEPLOYMENT_STATUSES = {"queued", "in_progress"}
 FAILED_DEPLOYMENT_STATUSES = {"cancelled", "cancelled-by-user", "failed"}
 TERMINAL_DEPLOYMENT_STATUSES = FAILED_DEPLOYMENT_STATUSES | {"finished"}
+HOST_CHECKS = {
+    "health_check_command": "dotnet NetFilmx_Web.dll healthcheck",
+    "custom_docker_run_options": "--cap-drop=ALL --init",
+}
+COORDINATED_PATHS = (
+    "media-worker/catalogue.json",
+    "media-worker/src",
+    "NetFilmx_Storage.PostgreSql/Catalogue",
+    "NetFilmx_Storage.PostgreSql/Migrations",
+)
 
 
 class ReleaseError(RuntimeError):
@@ -45,6 +55,17 @@ def token_from_environment() -> str:
     return token
 
 
+def coolify_origin(base_url: str) -> str:
+    parsed = urllib.parse.urlsplit(base_url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ReleaseError("Coolify URL must be an absolute HTTP or HTTPS URL")
+    if parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment:
+        raise ReleaseError("Coolify URL must not contain credentials, a query, or a fragment")
+    if parsed.path.rstrip("/") not in {"", "/api/v1"}:
+        raise ReleaseError("Coolify URL path must be empty or /api/v1")
+    return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, "", "", ""))
+
+
 class CoolifyClient:
     def __init__(
         self,
@@ -54,20 +75,7 @@ class CoolifyClient:
         timeout: int = 15,
         read_attempts: int = 3,
     ) -> None:
-        parsed = urllib.parse.urlsplit(base_url)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ReleaseError("Coolify URL must be an absolute HTTP or HTTPS URL")
-        if parsed.username or parsed.password or parsed.query or parsed.fragment:
-            raise ReleaseError(
-                "Coolify URL must not contain credentials, a query, or a fragment"
-            )
-        path = parsed.path.rstrip("/")
-        if path not in {"", "/api/v1"}:
-            raise ReleaseError("Coolify URL path must be empty or /api/v1")
-        origin = urllib.parse.urlunsplit(
-            (parsed.scheme, parsed.netloc, "", "", "")
-        ).rstrip("/")
-        self.api_url = f"{origin}/api/v1"
+        self.api_url = f"{coolify_origin(base_url)}/api/v1"
         self.token = token
         self.timeout = timeout
         self.read_attempts = read_attempts
@@ -273,6 +281,11 @@ def load_contract(path: Path) -> Mapping[str, object]:
         raise ReleaseError("Private Coolify contract is missing scoped runtime/settings fields")
     if settings["is_container_label_readonly_enabled"] is not True:
         raise ReleaseError("This release path requires Coolify-managed container labels")
+    if "operator_verified" in payload and (
+        payload["operator_verified"] != sorted(HOST_CHECKS)
+        or any(payload[key] != value for key, value in HOST_CHECKS.items())
+    ):
+        raise ReleaseError("Invalid host verification contract")
     return payload
 
 
@@ -310,7 +323,14 @@ def verify_application(
 ) -> None:
     if application.get("uuid") != application_uuid:
         raise ReleaseError("Coolify returned another application")
-    mismatches = _compare_contract(application, contract)
+    expected = dict(contract)
+    # Scoped reads can omit command fields. Any field actually returned
+    # (including an explicit null) must still match the approved value.
+    if expected.pop("operator_verified", None) == sorted(HOST_CHECKS):
+        for key in HOST_CHECKS:
+            if key not in application:
+                del expected[key]
+    mismatches = _compare_contract(application, expected)
     if mismatches:
         raise ReleaseError(f"Coolify configuration drift: {', '.join(mismatches)}")
     if expected_tag is not None:
@@ -355,6 +375,26 @@ def wait_for_healthy_application(
             return
         time.sleep(interval)
     raise ReleaseError("production did not report healthy after deployment")
+
+
+def verify_web_compatibility(previous: str, target: str) -> None:
+    """Block a web-only release or rollback across a coordinated change."""
+    for revision in (previous, target):
+        if not smokecheck.REVISION_PATTERN.fullmatch(revision):
+            raise ReleaseError("Invalid web revision")
+    for path in COORDINATED_PATHS:
+        try:
+            before, after = (
+                subprocess.run(
+                    ["git", "rev-parse", "--verify", f"{revision}:{path}"],
+                    check=True, capture_output=True, text=True,
+                ).stdout.strip()
+                for revision in (previous, target)
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise ReleaseError(f"Cannot verify compatibility of {path}") from exc
+        if not before or before != after:
+            raise ReleaseError(f"Coordinated release required for {path}")
 
 
 def verify_image_revision(image: str, revision: str) -> None:
@@ -668,6 +708,8 @@ def deploy_release(args: argparse.Namespace) -> None:
     assert isinstance(previous_tag_value, str)
     previous_tag = previous_tag_value
     previous_revision = read_public_revision(args.public_url)
+    if getattr(args, "check_web_compatibility", False):
+        verify_web_compatibility(previous_revision, args.expected_revision)
     check_public_baseline(args.public_url, previous_revision)
     verify_image_revision(
         f"{image_repository}@{previous_digest}",
@@ -775,7 +817,6 @@ def deploy_release(args: argparse.Namespace) -> None:
         [
             "### Production deployment",
             "",
-            f"- Coolify deployment: {deployment_uuid}",
             f"- Previous revision: {previous_revision}",
             f"- Deployed revision: {args.expected_revision}",
             f"- Deployed digest: {args.digest}",
@@ -793,6 +834,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--public-url", required=True)
     parser.add_argument("--digest", required=True)
     parser.add_argument("--expected-revision", required=True)
+    parser.add_argument("--check-web-compatibility", action="store_true")
     parser.add_argument(
         "--contract",
         type=Path,
@@ -828,7 +870,8 @@ def main() -> int:
     try:
         deploy_release(parse_args())
     except ReleaseError as exc:
-        print(f"deployment error: {exc}", file=sys.stderr)
+        message = re.sub(r"\b[a-z0-9]{20,32}\b", "[resource]", str(exc))
+        print(f"deployment error: {message}", file=sys.stderr)
         return 1
     return 0
 

@@ -248,7 +248,13 @@ jobs:
         run: |
           echo "Image: ${IMAGE_NAME}@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
           echo "Revision: ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
-          echo 'Production promotion awaits the reviewed private Coolify/stateful contract.' >> "$GITHUB_STEP_SUMMARY"
+          printf 'image=%s\ndigest=%s\nrevision=%s\n' "$IMAGE_NAME" "$DIGEST" "$GITHUB_SHA" > release.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ github.sha }}
+          path: release.txt
+          if-no-files-found: error
+          retention-days: 90
 
   deploy:
     name: Deploy tested digest
