@@ -25,6 +25,9 @@ public static class ReleaseHealth
         app.MapGet("/health/ready", async (HttpContext context, NetFilmxDbContext db) =>
         {
             context.Response.Headers.CacheControl = "no-store";
+            // Public readiness still checks the database for requests already routed here.
+            if (app.Lifetime.ApplicationStopping.IsCancellationRequested && context.Request.Query["routing"] == "1")
+                return Results.Json(new { status = "draining", revision = Revision }, statusCode: StatusCodes.Status503ServiceUnavailable);
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
             deadline.CancelAfter(TimeSpan.FromSeconds(5));
             try

@@ -30,6 +30,34 @@
    Recheck these constraints for recovery too. Keep automatic promotion off
    until the acceptance criteria below pass. Each promotion requires review.
 
+## Withdrawing a web replica before shutdown
+
+Only enable `Deployment__DrainOnStop=true` on rolling web replicas. Leave it
+unset for local development and single-instance processes. The upload worker
+skips the wait. The runtime setting requires the following **container**
+configuration, which overrides the image defaults.
+
+* Run `dotnet NetFilmx_Web.dll healthcheck` every 2 seconds, with a 5-second
+  timeout, 3 consecutive failures and a 30-second start period.
+* Send SIGTERM with at least 30 seconds before a forced stop. Confirm the
+  effective values on the running container. Update the reviewed deployment
+  contract when changing these settings.
+* Confirm that the Docker provider removes unhealthy replicas and that a
+  second, healthy replica serves the same route before stopping the old one.
+
+On SIGTERM the container probe requests `/health/ready?routing=1` and gets
+503. Kestrel continues serving for 16 seconds before its normal shutdown.
+This budgets time for a pending check, three probe intervals and proxy
+propagation. Public `/health/ready` still checks the database and revision
+while the proxy converges. A failed dependency continues to return 503.
+
+Run `infra/image-smoke.sh` to verify withdrawal, catalogue access during
+shutdown, clean exit and restart. During rollout also probe through the
+proxy and compare its responses with Docker health and exit events. The
+first switch retires a replica without this behavior. Repeat the switch
+with a drain-enabled outgoing replica before assessing the result. A forced
+kill or delayed proxy update can still interrupt requests.
+
 ## Earlier milestones
 
 NAB26-1, 2026-10-26: the first public launch at main `a5a0d90` is accepted.

@@ -15,7 +15,7 @@ public static class RuntimeProbe
                 throw new InvalidOperationException("An embedded release revision is required.");
             using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false };
             using var client = new HttpClient(handler) { BaseAddress = new Uri("http://127.0.0.1:8080"), Timeout = TimeSpan.FromSeconds(4) };
-            using var ready = await client.GetAsync("/health/ready");
+            using var ready = await client.GetAsync("/health/ready?routing=1");
             ready.EnsureSuccessStatusCode();
             var payload = await ready.Content.ReadFromJsonAsync<JsonElement>();
             if (payload.GetProperty("status").GetString() != "ready" || payload.GetProperty("revision").GetString() != ReleaseHealth.Revision)

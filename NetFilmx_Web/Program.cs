@@ -195,6 +195,8 @@ builder.Services.AddDbContext<NetFilmxDbContext>((services, options) =>
 // Uploads are opt-in and need a shared private mount plus durable PostgreSQL jobs.
 var uploadsEnabled = builder.Configuration.GetValue<bool>("Uploads:Enabled");
 var workerEnabled = builder.Configuration.GetValue<bool>("Worker:Enabled");
+if (!workerEnabled && builder.Configuration.GetValue<bool>("Deployment:DrainOnStop"))
+    builder.Services.AddHostedService<RollingShutdown>();
 if (workerEnabled && !uploadsEnabled) throw new InvalidOperationException("Worker:Enabled requires enabled uploads and their storage contract.");
 var stagingRoot = builder.Configuration["Uploads:StagingPath"];
 if (uploadsEnabled)

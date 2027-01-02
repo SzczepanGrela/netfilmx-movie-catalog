@@ -88,6 +88,8 @@ printf '%s' 'ImageQualification123!' | docker run --rm --interactive --network "
 [[ "$(docker exec "$database" psql -X -qAt -U netfilmx_test -d netfilmx_test -c 'SELECT count(*) FROM "WalletTransactions";')" == 0 ]]
 initial_catalogue=$(snapshot)
 docker run --detach --name "$application" --network "$network" \
+    --health-interval 2s --health-timeout 5s --health-retries 3 --health-start-period 30s \
+    --env Deployment__DrainOnStop=true \
     --publish 127.0.0.1::8080 \
     --cpus 1 --memory 512m --memory-swap 512m --cap-drop ALL --init \
     --mount "type=volume,source=$keys,target=/var/lib/netfilmx/keyring" \
@@ -120,7 +122,22 @@ docker exec "$application" ffprobe -v error -select_streams v:0 -show_entries st
     -of default=noprint_wrappers=1:nokey=1 /tmp/netfilmx-image-test.mp4
 # The health command embeds its own revision; the label check above compares
 # that image to the requested SHA. Shutdown/restart also exercises key persistence.
-docker restart --time 25 "$application" >/dev/null
+docker stop --time 30 "$application" >/dev/null &
+stop_pid=$!
+for _ in {1..30}; do
+    health=$(docker inspect --format '{{.State.Health.Status}}' "$application")
+    if [[ "$health" == unhealthy ]]; then break; fi
+    sleep 0.5
+done
+[[ "$health" == unhealthy ]] || { echo 'Routing stayed healthy during shutdown.' >&2; exit 1; }
+# A proxy can still send traffic here while it processes Docker's event.
+[[ "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' "http://$port/health/ready?routing=1")" == 503 ]]
+for path in /health/ready /home/movies; do
+    [[ "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' "http://$port$path")" == 200 ]]
+done
+wait "$stop_pid"
+[[ "$(docker inspect --format '{{.State.ExitCode}}' "$application")" == 0 ]]
+docker start "$application" >/dev/null
 for _ in {1..40}; do
     health=$(docker inspect --format '{{.State.Health.Status}}' "$application")
     if [[ "$health" == healthy ]]; then break; fi
